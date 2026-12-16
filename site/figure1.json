@@ -1,0 +1,587 @@
+{
+  "graphs": [
+    {
+      "name": "Cancer",
+      "nodes": 5,
+      "edges": 4,
+      "family": "Categorical",
+      "group": 0,
+      "budget": [
+        500,
+        32
+      ]
+    },
+    {
+      "name": "Earthquake",
+      "nodes": 5,
+      "edges": 4,
+      "family": "Categorical",
+      "group": 0,
+      "budget": [
+        500,
+        32
+      ]
+    },
+    {
+      "name": "Survey",
+      "nodes": 6,
+      "edges": 6,
+      "family": "Categorical",
+      "group": 0,
+      "budget": [
+        500,
+        32
+      ]
+    },
+    {
+      "name": "Healthcare",
+      "nodes": 7,
+      "edges": 9,
+      "family": "Mixed",
+      "group": 0,
+      "budget": [
+        500,
+        32
+      ]
+    },
+    {
+      "name": "Asia",
+      "nodes": 8,
+      "edges": 8,
+      "family": "Categorical",
+      "group": 0,
+      "budget": [
+        500,
+        32
+      ]
+    },
+    {
+      "name": "Sachs",
+      "nodes": 11,
+      "edges": 17,
+      "family": "Categorical",
+      "group": 0,
+      "budget": [
+        500,
+        32
+      ]
+    },
+    {
+      "name": "Sangiovese",
+      "nodes": 15,
+      "edges": 55,
+      "family": "Mixed",
+      "group": 0,
+      "budget": [
+        500,
+        32
+      ]
+    },
+    {
+      "name": "Child",
+      "nodes": 20,
+      "edges": 25,
+      "family": "Categorical",
+      "group": 1,
+      "budget": [
+        500,
+        32
+      ]
+    },
+    {
+      "name": "Mehra-original",
+      "nodes": 24,
+      "edges": 71,
+      "family": "Mixed",
+      "group": 1,
+      "budget": [
+        500,
+        32
+      ]
+    },
+    {
+      "name": "Insurance",
+      "nodes": 27,
+      "edges": 52,
+      "family": "Categorical",
+      "group": 1,
+      "budget": [
+        500,
+        32
+      ]
+    },
+    {
+      "name": "Water",
+      "nodes": 32,
+      "edges": 66,
+      "family": "Categorical",
+      "group": 1,
+      "budget": [
+        500,
+        32
+      ]
+    },
+    {
+      "name": "Mildew",
+      "nodes": 35,
+      "edges": 46,
+      "family": "Categorical",
+      "group": 1,
+      "budget": [
+        500,
+        32
+      ]
+    },
+    {
+      "name": "Alarm",
+      "nodes": 37,
+      "edges": 46,
+      "family": "Categorical",
+      "group": 1,
+      "budget": [
+        500,
+        32
+      ]
+    },
+    {
+      "name": "MAGIC-NIAB",
+      "nodes": 44,
+      "edges": 66,
+      "family": "Continuous",
+      "group": 1,
+      "budget": [
+        500,
+        32
+      ]
+    },
+    {
+      "name": "Ecoli70",
+      "nodes": 46,
+      "edges": 70,
+      "family": "Continuous",
+      "group": 1,
+      "budget": [
+        500,
+        32
+      ]
+    },
+    {
+      "name": "Barley",
+      "nodes": 48,
+      "edges": 84,
+      "family": "Categorical",
+      "group": 1,
+      "budget": [
+        500,
+        32
+      ]
+    },
+    {
+      "name": "Hailfinder",
+      "nodes": 56,
+      "edges": 66,
+      "family": "Categorical",
+      "group": 1,
+      "budget": [
+        500,
+        32
+      ]
+    },
+    {
+      "name": "MAGIC-IRRI",
+      "nodes": 64,
+      "edges": 102,
+      "family": "Continuous",
+      "group": 1,
+      "budget": [
+        500,
+        32
+      ]
+    },
+    {
+      "name": "Hepar2",
+      "nodes": 70,
+      "edges": 123,
+      "family": "Categorical",
+      "group": 1,
+      "budget": [
+        500,
+        32
+      ]
+    },
+    {
+      "name": "Win95pts",
+      "nodes": 76,
+      "edges": 112,
+      "family": "Categorical",
+      "group": 1,
+      "budget": [
+        500,
+        32
+      ]
+    },
+    {
+      "name": "ARTH150",
+      "nodes": 107,
+      "edges": 150,
+      "family": "Continuous",
+      "group": 2,
+      "budget": [
+        0,
+        16
+      ]
+    },
+    {
+      "name": "Pathfinder",
+      "nodes": 109,
+      "edges": 195,
+      "family": "Categorical",
+      "group": 2,
+      "budget": [
+        500,
+        32
+      ]
+    },
+    {
+      "name": "Munin1",
+      "nodes": 186,
+      "edges": 273,
+      "family": "Categorical",
+      "group": 2,
+      "budget": [
+        600,
+        8
+      ]
+    },
+    {
+      "name": "Andes",
+      "nodes": 223,
+      "edges": 338,
+      "family": "Categorical",
+      "group": 2,
+      "budget": [
+        0,
+        8
+      ]
+    },
+    {
+      "name": "Diabetes",
+      "nodes": 413,
+      "edges": 602,
+      "family": "Categorical",
+      "group": 2,
+      "budget": [
+        0,
+        2
+      ]
+    },
+    {
+      "name": "Pigs",
+      "nodes": 441,
+      "edges": 592,
+      "family": "Categorical",
+      "group": 2,
+      "budget": [
+        0,
+        2
+      ]
+    },
+    {
+      "name": "Link",
+      "nodes": 724,
+      "edges": 1125,
+      "family": "Categorical",
+      "group": 2,
+      "budget": [
+        500,
+        0
+      ]
+    },
+    {
+      "name": "Munin2",
+      "nodes": 1003,
+      "edges": 1244,
+      "family": "Categorical",
+      "group": 2,
+      "budget": [
+        300,
+        0
+      ]
+    },
+    {
+      "name": "Munin4",
+      "nodes": 1038,
+      "edges": 1388,
+      "family": "Categorical",
+      "group": 2,
+      "budget": [
+        300,
+        0
+      ]
+    },
+    {
+      "name": "Munin (full)",
+      "nodes": 1041,
+      "edges": 1397,
+      "family": "Categorical",
+      "group": 2,
+      "budget": [
+        300,
+        0
+      ]
+    },
+    {
+      "name": "Munin3",
+      "nodes": 1041,
+      "edges": 1306,
+      "family": "Categorical",
+      "group": 2,
+      "budget": [
+        300,
+        0
+      ]
+    }
+  ],
+  "rows": [
+    {
+      "name": "GPT-6-Astra",
+      "llm": true,
+      "groups": [
+        [
+          0.8926278395255027,
+          7,
+          0.8926278395255027,
+          7
+        ],
+        [
+          0.7043977251681824,
+          13,
+          0.7043977251681827,
+          13
+        ],
+        [
+          0.36456586893604415,
+          11,
+          0.024560473540065377,
+          1
+        ]
+      ]
+    },
+    {
+      "name": "GPT-6-Luna",
+      "llm": true,
+      "groups": [
+        [
+          0.6733430408532062,
+          7,
+          0.6733430408532062,
+          7
+        ],
+        [
+          0.2309634095272843,
+          13,
+          0.23096340952728428,
+          13
+        ],
+        [
+          0.06704606912588876,
+          11,
+          0.06319466898146125,
+          1
+        ]
+      ]
+    },
+    {
+      "name": "HC-BIC",
+      "llm": false,
+      "groups": [
+        [
+          0.6867709351580319,
+          7
+        ],
+        [
+          0.6464783424891428,
+          13
+        ],
+        [
+          0.42103559858220924,
+          11
+        ]
+      ]
+    },
+    {
+      "name": "ENCO",
+      "llm": false,
+      "groups": [
+        [
+          0.5066688897540595,
+          7
+        ],
+        [
+          0.6176988606087793,
+          10
+        ],
+        [
+          0.6170595729353372,
+          5
+        ]
+      ]
+    },
+    {
+      "name": "GIES",
+      "llm": false,
+      "groups": [
+        [
+          0.7078407768459325,
+          7
+        ],
+        [
+          0.7156274178622358,
+          13
+        ],
+        [
+          0.3801322288350542,
+          11
+        ]
+      ]
+    },
+    {
+      "name": "TabCausal",
+      "llm": false,
+      "groups": [
+        [
+          0.5879836083855307,
+          7
+        ],
+        [
+          0.676025218988255,
+          13
+        ],
+        [
+          0.34079891992482686,
+          11
+        ]
+      ]
+    },
+    {
+      "name": "Qwen3.8-27B",
+      "llm": true,
+      "groups": [
+        [
+          0.16666666666666666,
+          6,
+          0.14285714285714285,
+          6
+        ],
+        [
+          0.0,
+          6,
+          0.0,
+          6
+        ],
+        [
+          null,
+          0,
+          0.0,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "gpt-oss-120b",
+      "llm": true,
+      "groups": [
+        [
+          0.3687018928561021,
+          6,
+          0.3160301938766589,
+          6
+        ],
+        [
+          0.11064888237974613,
+          2,
+          0.017022904981499404,
+          2
+        ],
+        [
+          null,
+          0,
+          0.0,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Skywork-OR1-32B",
+      "llm": true,
+      "groups": [
+        [
+          0.16163901458019106,
+          6,
+          0.1385477267830209,
+          6
+        ],
+        [
+          0.11794871794871796,
+          2,
+          0.01814595660749507,
+          2
+        ],
+        [
+          null,
+          0,
+          0.0,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Qwen3-Next-80B",
+      "llm": true,
+      "groups": [
+        [
+          0.4870539953873287,
+          6,
+          0.4174748531891389,
+          6
+        ],
+        [
+          0.11025814799219603,
+          6,
+          0.05088837599639817,
+          6
+        ],
+        [
+          null,
+          0,
+          0.0,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Qwen3-4B-Thinking",
+      "llm": true,
+      "groups": [
+        [
+          0.21542612347210047,
+          6,
+          0.18465096297608613,
+          6
+        ],
+        [
+          0.10146323218648205,
+          6,
+          0.046829184086068634,
+          6
+        ],
+        [
+          null,
+          0,
+          0.0,
+          0
+        ]
+      ]
+    }
+  ]
+}

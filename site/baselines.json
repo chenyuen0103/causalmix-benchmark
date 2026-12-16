@@ -1,0 +1,148 @@
+{
+  "overall": {
+    "graphs": [
+      "alarm",
+      "andes",
+      "arth150",
+      "asia",
+      "barley",
+      "cancer",
+      "child",
+      "diabetes",
+      "earthquake",
+      "ecoli70",
+      "hailfinder",
+      "healthcare",
+      "hepar2",
+      "insurance",
+      "link",
+      "magic-irri",
+      "magic-niab",
+      "mehra-original",
+      "mildew",
+      "munin",
+      "munin1",
+      "munin2",
+      "munin3",
+      "munin4",
+      "pathfinder",
+      "pigs",
+      "sachs",
+      "sangiovese",
+      "survey",
+      "water",
+      "win95pts"
+    ],
+    "methods": {
+      "GIES": {
+        "directed_f1": 0.5948224641069738,
+        "graphs": 31
+      },
+      "HC-BIC": {
+        "directed_f1": 0.5755808575119156,
+        "graphs": 31
+      },
+      "TabCausal": {
+        "directed_f1": 0.5371935878941653,
+        "graphs": 31
+      },
+      "ENCO": {
+        "directed_f1": 0.5822258499564953,
+        "graphs": 22
+      }
+    },
+    "failed": 6,
+    "nonconverged": 20
+  },
+  "lite": {
+    "graphs": [
+      "asia",
+      "cancer",
+      "child",
+      "earthquake",
+      "sachs"
+    ],
+    "methods": {
+      "HC-BIC": {
+        "directed_f1": 0.8703506311360448,
+        "graphs": 5
+      },
+      "TabCausal": {
+        "directed_f1": 0.6145504360138506,
+        "graphs": 5
+      },
+      "ENCO": {
+        "directed_f1": 0.6223232323232323,
+        "graphs": 5
+      }
+    },
+    "nonconverged": 4
+  },
+  "shared": {
+    "graphs": [
+      "asia",
+      "cancer",
+      "child",
+      "earthquake",
+      "healthcare",
+      "insurance",
+      "sachs",
+      "survey"
+    ],
+    "methods": {
+      "HC-BIC": {
+        "directed_f1": 0.7321004575913412,
+        "graphs": 8
+      },
+      "TabCausal": {
+        "directed_f1": 0.550313316576052,
+        "graphs": 8
+      },
+      "ENCO": {
+        "directed_f1": 0.5997527935027935,
+        "graphs": 8
+      }
+    },
+    "nonconverged": 6
+  },
+  "full": {
+    "graphs": [
+      "alarm",
+      "asia",
+      "barley",
+      "cancer",
+      "child",
+      "earthquake",
+      "ecoli70",
+      "hailfinder",
+      "healthcare",
+      "hepar2",
+      "insurance",
+      "magic-irri",
+      "magic-niab",
+      "mehra-original",
+      "mildew",
+      "pathfinder",
+      "sachs",
+      "sangiovese",
+      "survey",
+      "water",
+      "win95pts"
+    ],
+    "methods": {
+      "HC-BIC": {
+        "directed_f1": 0.6462726572280563,
+        "graphs": 21
+      },
+      "TabCausal": {
+        "directed_f1": 0.6307957786467602,
+        "graphs": 21
+      },
+      "ENCO": {
+        "directed_f1": 0.5662131778237794,
+        "graphs": 18
+      }
+    },
+    "nonconverged": 16
+  }
+}

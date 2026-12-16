@@ -1,0 +1,864 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CausalMix · Benchmarking Hybrid Causal Discovery with Language Models</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f8f4;color:#142f33;font:16px/1.52 system-ui,sans-serif}
+main{width:min(1080px,94%);margin:auto}header,nav,.line{display:flex;align-items:center;flex-wrap:wrap;gap:10px 20px}
+header{justify-content:space-between;padding:20px 0;border-bottom:1px solid #cddad3}header b{font-size:22px;letter-spacing:-1px}
+a{color:#09655c;text-underline-offset:4px;font-weight:600}nav a{font-size:14px;text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3{line-height:1.12;letter-spacing:-.04em;margin:0}h1{text-wrap:balance;font-size:clamp(31px,4vw,49px);max-width:820px}
+h2{font-size:32px;margin-bottom:14px}h3{font-size:20px}p{margin:12px 0;color:#415e61;max-width:80ch}
+.kicker{color:#007463;font:700 12px/1.6 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.12em;margin:32px 0 10px}
+article,.board{background:white;border:1px solid #d6dfdb;border-radius:18px;padding:22px;margin-top:20px}
+.grid{display:grid;grid-template-columns:1.55fr 1fr;gap:25px;align-items:center}
+svg{width:100%;display:block}svg text{font:600 16px system-ui;text-anchor:middle;fill:#14343a}
+button,select{font:600 14px system-ui;cursor:pointer;color:#164348;border:1px solid #bdcfca;border-radius:8px;padding:10px;background:#fff}
+button[aria-pressed=true]{background:#154348;color:white;border-color:#154348}
+button:hover,select:hover{box-shadow:0 0 0 2px #78b8ac}
+label{display:block;cursor:pointer;padding:5px 0;font-weight:550}input{width:18px;height:18px;vertical-align:middle;accent-color:#007669;margin:0 9px 2px 0}
+details{margin:8px 0}summary{cursor:pointer;color:#456267;font-size:14px}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #dae3df;padding-top:16px;gap:12px}
+small,.metrics{font-size:14px;color:#486164}.metrics b{display:block;font-size:28px;line-height:1.3;color:#14343a}
+#note{background:#e7f5ee;color:#135248;padding:12px 15px;border-radius:8px;margin-bottom:0;max-width:none}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;text-align:right}
+td,th{padding:10px 5px;border-bottom:1px solid #e1e7e4}th{font-size:13px;color:#476562}td:first-child,th:first-child{text-align:left;overflow-wrap:anywhere;width:40%}
+.bar{display:inline-block;width:55%;margin-right:8%;height:9px;background:#edf1ee;border-radius:8px}.bar i{display:block;background:#0c8172;border-radius:8px;height:100%}
+footer{padding:28px 0 50px;color:#476562;font-size:14px}.buttons{gap:7px}
+@media(max-width:740px){.grid{grid-template-columns:1fr;gap:10px}article,.board{padding:14px}.line{gap:7px}header,nav{gap:10px}.bar{display:none}td{font-size:13px}.metrics{font-size:12px}.metrics b{font-size:22px}h2{font-size:27px}button{font-size:13px;padding:8px}}
+#scope,#graphs{font-size:14px;max-width:none}
+.board table{table-layout:fixed}
+.board th:nth-child(2){width:30%}
+.rank{display:inline-block;min-width:2em;color:#537270;font-size:13px}
+.partial td{border-top:2px dashed #b4c5c0;color:#526662}
+.partial i{background:#748c8a}
+@media(max-width:740px){.board th:nth-child(2){width:21%}td,th{padding:9px 2px}th{font-size:11px;overflow-wrap:anywhere}.rank{display:block}}
+h1{max-width:990px;font-size:clamp(30px,4.2vw,46px)}
+.lede{font-size:18px;max-width:83ch}
+.counts{gap:8px 28px;font-size:14px;color:#476562;margin:20px 0 24px}
+.counts b{font-size:19px;color:#14343a}
+#study{display:grid;grid-template-columns:248px minmax(0,1fr);border:1px solid #cddad3;border-radius:18px;background:white;overflow:hidden;scroll-margin-top:12px}
+.studyMenu{display:flex;flex-direction:column;background:#ebf1ed;padding:14px;gap:5px}
+.studyMenu button{text-align:left;padding:14px 9px;border:0;background:transparent}
+.studyMenu span{color:#35756d;margin-right:6px;font:600 12px monospace}
+.studyMenu button[aria-pressed=true]{background:#154348;color:white}
+.studyMenu button[aria-pressed=true] span{color:#9de5d8}
+.studyBody{padding:25px 30px}
+.studyBody h2{font-size:clamp(21px,2.5vw,27px);letter-spacing:-.025em}
+#options button{font-size:13px;padding:8px 12px}
+#sample,#source{font-size:13px;color:#496669}
+.measure{display:grid;grid-template-columns:206px 1fr 72px;align-items:center;gap:12px;font-size:14px;margin:8px 0}
+.measure b{text-align:right;font-variant-numeric:tabular-nums}
+.rail{background:#eef3f1;border-radius:4px;height:14px}
+.rail i{display:block;height:100%;background:#718c99;border-radius:4px}
+.highlight i{background:#087c70}
+.highlight{font-weight:650;color:#006b5d}
+#finding{padding:10px 14px;border-left:3px solid #0c8172;color:#153c3a;background:#eff8f4;margin:16px 0 8px;font-size:15px}
+#explain{margin:12px 0 26px}
+#exercise{margin-bottom:30px}
+@media(max-width:740px){
+#study{grid-template-columns:1fr}.studyMenu{display:grid;grid-template-columns:1fr 1fr;padding:8px;gap:3px}
+.studyMenu button{font-size:12px;padding:7px}.studyMenu span{display:block;margin-bottom:3px}
+.studyBody{padding:16px}.lede{font-size:16px}.counts{display:grid;grid-template-columns:1fr 1fr;gap:5px;font-size:12px}
+.counts b{font-size:15px}.measure{grid-template-columns:1fr auto;gap:3px}.rail{grid-column:1/-1;grid-row:2;height:9px}
+#options button{padding:7px;font-size:12px}}
+#figure1{scroll-margin-top:15px;--blue:#116d93;--orange:#bc5720}
+.figControls{justify-content:space-between}
+.key,#protocol,#graphInfo{font-size:14px}
+.key span:before{content:"";display:inline-block;width:14px;height:9px;background:var(--blue);border-radius:2px;margin-right:6px}
+.key span+span:before{background:var(--orange)}
+#protocol{max-width:none}
+#sizeChoices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0 18px}
+#sizeChoices button{display:grid;gap:4px;text-align:left;padding:13px 16px;font-size:16px;border-radius:12px}
+#sizeChoices button[aria-pressed=true]{background:#e8f5ef;color:#113f39;box-shadow:inset 0 0 0 1px #146c60;border-color:#146c60}
+#sizeChoices small{font-weight:400}
+#sizeChoices strong{font-size:23px;line-height:1.15;letter-spacing:-.03em}
+.sizeplot{font-variant-numeric:tabular-nums}
+.rankrow{display:grid;grid-template-columns:185px 1fr 80px 95px;align-items:center;gap:16px;padding:9px 12px;width:100%;font-size:16px}
+.rankrow>:nth-last-child(-n+2){text-align:right}
+.rankrow>:last-child{color:#526c70;font-weight:400}
+.rankhead{color:#466267;font-size:14px;font-weight:600;background:#f3f7f6}
+.rankhead div{display:flex;justify-content:space-between;font-weight:400}
+.rankrow.dotcell{background:white;color:#183a40;border:0;text-align:left;font-weight:500}
+.rankrow.winner{font-weight:750}
+.rankrow i{height:12px;border-radius:3px;background:#edf1f2}
+.rankrow em{display:block;width:var(--value);height:100%;background:var(--ink);border-radius:3px}
+.rankrow[aria-pressed=true],.rankrow:hover{background:#edf6f3;color:#183a40;box-shadow:none}
+.rankrow.empty{color:#526c70}
+.rankrow.empty i{background:none}
+.partial{margin-top:9px;padding:9px 12px 4px;border-top:1px solid #ccdcd8;font-size:14px;color:#476562}
+#scoreInfo,#graphInfo{background:#edf5f2;margin:12px 0 8px;padding:12px;font-size:15px;border-radius:8px}
+#networkLayout{display:grid;grid-template-columns:2fr 3fr;gap:20px;align-items:start}
+#networkViewer{min-width:0}
+#networkPane{overflow:auto;aspect-ratio:1;max-height:590px;border:1px solid #d6dfdb;border-radius:10px;background:white}
+#networkImage{display:block;object-fit:contain;width:100%;height:100%}
+#networkImage[hidden],#networkStatus:empty{display:none}
+#networkStatus{padding:16px;color:#476562}
+#networkViewer .line{justify-content:space-between;margin:8px 0}
+#networkViewer button{padding:7px 12px}
+#networkViewer button:disabled{opacity:.45;cursor:default}
+#networkViewer small{display:block;margin-top:6px}
+#inventory{display:flex;flex-wrap:wrap;gap:6px}
+@media(max-width:780px){#networkLayout{grid-template-columns:1fr;gap:8px}#networkViewer{scroll-margin:8px}}
+#inventory b{width:100%;margin-top:10px;font-size:14px}
+#inventory button{padding:7px 10px;font-weight:500}
+#figure1 details{border-top:1px solid #dae4e0;margin:16px 0 0;padding-top:12px}
+#figure1 summary{color:#09655c;font-weight:650;font-size:15px}
+@media(max-width:740px){
+#figure1 .board{padding:12px}.key{gap:12px;font-size:13px}
+#sizeChoices{gap:5px}#sizeChoices button{padding:9px 4px;text-align:center;font-size:13px}
+#sizeChoices strong{font-size:19px}#sizeChoices small{font-size:12px}
+.rankrow{grid-template-columns:minmax(106px,1.5fr) 1fr 47px 55px;gap:6px;font-size:14px;padding:10px 4px;min-height:44px}
+.rankhead{font-size:12px}.rankhead div span:nth-child(2){display:none}
+.rankrow i{height:9px}.partial{padding-left:4px}
+}
+@media(max-width:460px){
+.rankrow{grid-template-columns:1fr 56px 62px;gap:5px 8px}
+.rankrow i{grid-column:1/-1;grid-row:2}
+.rankhead div{display:none}
+#sizeChoices button{font-size:12px}#sizeChoices span:first-child{min-height:2.5em;text-wrap:balance}#sizeChoices small{font-size:11px}
+}
+#figure2{scroll-margin-top:15px}
+.exampleControls{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+#exampleTitle{color:#09655c;font-weight:650;margin-top:18px;border-top:1px solid #dde6e3;padding-top:14px}
+#figure2 [hidden]{display:none}
+#sampleControls{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;margin-top:14px;font-size:14px}
+#sampleControls label{cursor:pointer}
+#holdOther{accent-color:#09655c}
+.sharedMeta .sampleGrid{margin-top:8px;border-top:1px solid #cbd9d6;padding-top:6px}
+#compareRule{font-size:15px;color:#415e61;margin:5px 0 16px}
+.promptPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;text-align:center;font-size:14px;margin-bottom:8px}
+.promptPair>div{display:grid;grid-template-rows:subgrid;grid-row:span 4;gap:5px;border:1px solid #d6dfdb;border-radius:12px;padding:12px}
+#beforePrompt,#afterPrompt{display:contents}
+.promptPair h3{font-size:18px;align-self:center;padding-bottom:6px}
+.sharedMeta,.added,.absent,.asiaNames{display:grid;align-content:center;border-radius:6px;padding:9px 5px}
+.asiaNames{grid-template-columns:repeat(3,1fr);background:#e6f3fb;color:#115984;font-weight:600}
+.sharedMeta{background:#f2f5f5}
+.absent,.added{grid-row:span 1}
+.absent{border:1px dashed #c7d5d2;color:#506967}
+.added{background:#fff2e6;color:#8c3e0f}
+.sampleGrid{display:grid;grid-template-columns:2.3fr repeat(3,1fr);gap:3px;font-variant-numeric:tabular-nums}
+#pairResults{margin:20px 0 8px}
+#pairResults h3{font-size:17px;line-height:1.4;letter-spacing:-.02em}
+.pairGrid{display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr;text-align:right;font-variant-numeric:tabular-nums;margin-top:8px}
+.pairGrid>*{padding:8px;border-bottom:1px solid #d6dfdb;align-content:center}
+.pairGrid>:nth-child(4n+1){text-align:left}
+.pairGrid b{font-size:14px;color:#415e61;background:#f3f7f6}
+.pairGrid .gain{color:#09655c}.pairGrid .loss{color:#903f0b}
+.practice{margin-top:16px;border-top:1px solid #dde6e3;padding-top:14px}
+.practice summary{cursor:pointer;color:#09655c;font-weight:650}
+@media(max-width:640px){
+.exampleControls .buttons{display:grid;width:100%;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px}
+.exampleControls button{padding:7px 2px;font-size:12px}
+.promptPair{font-size:12px;gap:6px}.promptPair>div{padding:6px}.promptPair h3{font-size:15px}
+.asiaNames{grid-template-columns:1fr}.sampleGrid{grid-template-columns:repeat(3,1fr);font-size:11px}
+.sampleGrid>:nth-child(4n+1){grid-column:1/-1;font-weight:650}
+.sampleGrid>:first-child{display:none}
+.pairGrid,.pairGrid b{font-size:12px}.pairGrid>*{padding:6px 1px}
+.asiaChoices select{min-width:0;max-width:48%}}
+.asiaFlow,.asiaScores{display:grid;gap:20px;text-align:center;font-size:14px}
+.asiaFlow{grid-template-columns:1fr 1fr;margin:22px 0}
+.asiaFlow h3{font-size:18px;margin-bottom:14px}
+.asiaFlow svg{max-width:200px;margin:auto}
+.asiaFlow>div+div{border-left:1px solid #dde6e3;padding-left:20px}
+.asiaChoices{display:flex;justify-content:center;gap:5px}
+.asiaChoices select{padding:6px 3px}
+.asiaScores{background:#edf6f3;padding:16px;grid-template-columns:1.3fr 1fr .7fr 3fr;align-items:center;border-radius:10px;margin-bottom:14px}
+.asiaScores strong{display:block;font-size:24px;color:#09655c;font-variant-numeric:tabular-nums}
+#asiaExplain{text-align:left}
+#asiaReset{margin-left:auto}
+@media(max-width:970px){.asiaFlow{grid-template-columns:1fr;gap:15px}.asiaFlow>div+div{border:0;border-top:1px solid #dde6e3;padding:16px 0 0}#asiaPrompt{max-width:440px;margin:auto}.asiaScores{grid-template-columns:repeat(3,1fr);gap:10px;padding:12px;align-items:end}.asiaScores strong{font-size:20px}#asiaExplain{grid-column:1/-1}}
+body{background:#f9faf7;color:#102e34}
+header b{display:flex;align-items:center;gap:10px}
+header b:before{content:"";width:26px;height:26px;background:radial-gradient(circle at 20% 20%,#06786a 4px,transparent 5px),radial-gradient(circle at 80% 20%,#06786a 4px,transparent 5px),radial-gradient(circle at 50% 80%,#bf5722 4px,transparent 5px),linear-gradient(63deg,transparent 46%,#20474e 47% 53%,transparent 54%) 12% 50%/50% 70% no-repeat,linear-gradient(-63deg,transparent 46%,#20474e 47% 53%,transparent 54%) 90% 50%/50% 70% no-repeat}
+.mast{padding:0 0 30px}
+.mast h1{max-width:1000px;font:500 clamp(34px,4.4vw,55px)/1.06 Georgia,serif;letter-spacing:-.038em}
+.authors{display:flex;flex-wrap:wrap;gap:5px 20px;font-size:15px;margin:16px 0 22px;font-weight:600}
+.authors span{color:#50696a;font-weight:400}
+.mast .lede{font-size:19px;line-height:1.55;color:#25444a;max-width:91ch;margin:0 0 8px}
+.mast a,.story a{font-size:15px}
+#discoveries{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-block:1px solid #b8ccc7;padding:24px 0;background:#fff}
+.story{display:grid;grid-template-rows:subgrid;grid-row:span 7;gap:10px;padding:0 22px}
+.story+.story{border-left:1px solid #cddad3}
+.story .kicker{margin:0}
+.story h3{font:600 24px/1.16 Georgia,serif;letter-spacing:-.025em;text-wrap:balance}
+.story p{font-size:15px;line-height:1.45;margin:0}
+.storyKeys{display:flex;gap:5px;align-self:end}
+.storyKeys button{flex:1;padding:9px 3px;font-size:13px}
+.demo{padding:13px;background:#f1f6f4;border-radius:10px}
+.demo>b{display:block;font-size:14px;color:#305457;text-align:center}
+.previewRow{display:grid;grid-template-columns:1fr auto;align-items:center;gap:5px;font-size:14px;margin-top:14px;font-variant-numeric:tabular-nums}
+.previewRow div{grid-column:1/-1;height:10px;background:#dce7e5;border-radius:4px}
+.previewRow i{display:block;height:100%;border-radius:4px;background:#116d93}
+.previewRow.baseline i{background:#bc5720}
+.previewRow.luna i{background:#56778a}
+#sizeBars .previewRow{grid-template-columns:6.7em 1fr 3.7em;gap:7px;align-items:center;margin-top:7px;font-size:14px}
+#sizeBars .previewRow div{grid-area:1/2;height:8px}
+#sizeBars strong{text-align:right}
+#sizeBars .winner{font-weight:750}
+#dataBars{display:grid;gap:11px;font-size:14px;font-variant-numeric:tabular-nums}
+.sampleGain{display:grid;grid-template-columns:1fr 4em 4.4em;gap:5px;text-align:right;align-items:center}
+.sampleGain span:first-child{text-align:left}
+.sampleGain:first-child{font-size:13px;font-weight:600;color:#486164}
+.sampleGain strong{color:#00685d}
+.sampleGain.decline strong{color:#a44109}
+.sampleGain .gainTrack{position:relative;grid-column:1/-1;height:9px;border-radius:3px;background:#dce7e5}
+.gainTrack i{display:block;position:absolute;height:100%;background:#81939a}
+.gainTrack .change{background:#087c70}
+.decline .gainTrack .change{background:#c45418}
+.gainTrack:after{content:"";position:absolute;top:-2px;height:13px;width:1px;background:#25444a;left:var(--base)}
+@media(max-width:980px){#dataBars{font-size:13px}.sampleGain{grid-template-columns:1fr 3.8em 4em;gap:4px}}
+#moreModels{margin:10px 0 0;border-top:1px solid #cbdad5;padding-top:8px}
+#moreModels summary{color:#11685f;font-weight:600;font-size:13px}
+#otherScores{font-size:13px;font-variant-numeric:tabular-nums}
+#otherScores div{display:grid;grid-template-columns:1fr auto auto;gap:8px;padding-top:7px}
+#otherScores span:last-child{width:3em;text-align:right}
+#otherScores p{font-size:13px;margin-bottom:0}
+#discoveries .demo{display:flex;flex-direction:column;justify-content:space-evenly}
+#discoveries:has(#moreModels[open]) .demo{align-self:start}
+@media(max-width:950px){#sizeBars .previewRow{font-size:13px;gap:4px}}
+
+.story svg{max-height:122px;margin:6px auto 0}
+.story svg text{font:600 14px system-ui}
+.story a{align-self:end}
+.story small{line-height:1.45}
+@media(max-width:1000px){.storyKeys button{font-size:12px}.story{padding:0 10px}.demo{padding:10px}}
+.journey{margin:36px 0 12px}
+.journey p{max-width:86ch}
+.journey h2{margin-bottom:8px}
+#challenge{margin:38px 0;padding:32px;border-radius:16px;background:#103d40;color:white}
+#challenge h2{font:500 clamp(26px,3.3vw,38px)/1.13 Georgia,serif;max-width:38ch}
+#challenge p{color:#def2ed}
+#challenge a{color:#aef4de}
+#challenge .kicker{color:#aef4de;margin-top:0}
+#exercise{scroll-margin-top:16px}
+#rqNav{margin-top:16px;justify-content:space-between}
+#rqNav a{font-size:14px}
+@media(max-width:920px){
+.story{padding:0 12px}.story h3{font-size:21px}.story p{font-size:14px}}
+@media(max-width:820px){
+#discoveries{display:block;padding:0}
+.story{display:flex;flex-direction:column;padding:20px 14px}
+.story+.story{border:0;border-top:1px solid #cddad3}
+.storyKeys{align-self:stretch}.storyKeys button{font-size:14px}.story svg{max-width:350px;margin:auto}.story a{align-self:flex-start}
+.story h3{font-size:24px}.story p{font-size:16px}
+.mast .lede{font-size:17px}.authors{font-size:14px;margin:14px 0}
+#challenge{padding:20px}
+}
+</style></head>
+<body><main>
+<header><b>CausalMix</b><nav><a href="#study">Experiments</a><a href="#figure1">Graph sizes</a><a href="#figure2">Evidence controls</a><a href="#results">Results</a><a href="https://huggingface.co/datasets/chenyuen0103/causalmixv1">Dataset ↗</a><a href="https://github.com/chenyuen0103/causalmix-benchmark/blob/main/TUTORIAL.md" target="_blank" rel="noopener">Tutorial ↗</a><a href="https://github.com/chenyuen0103/causalmix-benchmark/tree/main" target="_blank" rel="noopener">Code ↗</a><a href="https://github.com/chenyuen0103/causalmix-benchmark/blob/main/SUBMISSIONS.md" target="_blank" rel="noopener">Submit results ↗</a></nav></header>
+<div class="mast"><div class="kicker">Interactive paper</div>
+<h1>CausalMix: Benchmarking Hybrid Causal Discovery with Language Models</h1>
+<div class="authors">Yuen Chen &nbsp;·&nbsp; Hari Sundaram &nbsp;·&nbsp; Han Zhao <span>University of Illinois Urbana-Champaign</span></div>
+<p class="lede">Classical causal discovery methods learn from numerical data. Language models also know what variables mean. Can combining these sources help models discover cause and effect?</p>
+<p class="lede"><b>CausalMix</b> is a simulation and evaluation suite for studying how language models combine prior knowledge with numerical evidence to discover causal structure.</p>
+</div>
+<section id="discoveries" aria-label="Three questions about hybrid causal discovery">
+<div class="story"><div class="kicker">01 / Capability</div>
+<h3>Can LLMs outperform classical methods?</h3>
+<p>GPT-6-Astra outperforms data-only methods on average on small graphs. See how the comparison changes with graph size.</p>
+<div class="storyKeys" role="group" aria-label="Graph size in variables"><button id="size0">Small</button><button id="size1">Medium</button><button id="size2">Large</button></div>
+<div class="demo" aria-live="polite"><b id="sizeCaption"></b><div id="sizeBars"></div>
+<details id="moreModels"><summary id="moreTitle"></summary><div id="otherScores"></div></details></div>
+<small>Mean directed-edge F₁ at paper budgets. Bars show methods that processed every graph in the group. Blue denotes LLMs and orange denotes data-only methods.</small>
+<a id="sizeLink" href="#figure1">Compare all methods →</a></div>
+<div class="story"><div class="kicker">02 / Evidence</div>
+<h3>Can LLMs reason over numerical data?</h3>
+<p>Compare each sample type with metadata alone. Which helps more, observations or interventions?</p>
+<div class="storyKeys" role="group" aria-label="Model for the evidence comparison"><button id="evidenceAstra">GPT-6-Astra</button><button id="evidenceLuna">GPT-6-Luna</button></div>
+<div class="demo" aria-live="polite"><div id="dataBars"></div></div>
+<small>Mean directed-edge F₁ on five simulated graphs with original labels. Each change is measured from the metadata-only baseline in percentage points (pp).</small>
+<a id="evidenceLink" href="#figure2">Compare sample types →</a></div>
+<div class="story"><div class="kicker">03 / Adaptation</div>
+<h3>Can LLMs discover unfamiliar relationships?</h3>
+<p>In a simulation, change what causes shortness of breath (dyspnea). Keep the variable names fixed and test whether models follow the data.</p>
+<div class="storyKeys" role="group" aria-label="Asia graph"><button id="world0">Original</button><button id="world1">Edited</button></div>
+<div class="demo" aria-live="polite"><b>Asia · Illustrative graph excerpt</b><div id="worldGraph"></div></div>
+<small id="worldCaption" aria-live="polite"></small>
+<a id="worldLink" href="#rq4">See how models respond →</a></div>
+</section>
+<div class="journey"><h2>Inside the experiments</h2>
+<p>We use CausalMix to investigate six questions. Each experiment compares model predictions with the graph that generated the samples. Directed-edge F₁ rewards finding the right connections in the right direction.</p>
+<div class="line counts"><span><b>31</b> reference graphs</span><span><b>5–1,041</b> variables</span><span><b>7</b> language models</span><span><b>4</b> data-only methods</span></div></div>
+<section id="study" aria-label="Explore the paper">
+<div class="studyMenu" role="group" aria-label="Research question">
+<button data-q="0"><span>RQ1</span> Benchmarking</button>
+<button data-q="1"><span>RQ2</span> Numerical evidence</button>
+<button data-q="2"><span>RQ3</span> Semantic labels</button>
+<button data-q="3"><span>RQ4</span> Conflicting evidence</button>
+<button data-q="4"><span>RQ5</span> Graph revision</button>
+<button data-q="5"><span>RQ6</span> Table encodings</button>
+</div>
+<div class="studyBody">
+<h2 id="question"></h2>
+<div id="options" class="line buttons" role="group" aria-label="Compare conditions"><button></button><button></button><button hidden></button></div>
+<div aria-live="polite">
+<p id="sample"></p>
+<div id="chart"></div>
+<p id="finding"></p>
+</div>
+<small id="source"></small>
+<div id="rqNav" class="line"><a id="nextStudy"></a><a href="#try-edit">Try a graph edit →</a></div>
+</div>
+</section>
+<details id="explain"><summary>How to read the experiments</summary>
+<p>Directed-edge F₁ rewards finding the right connections with the right directions. Each graph receives equal weight. At the full budget, every graph has 500 observational samples and 32 interventional samples per target. Invalid outputs score zero.</p>
+<p>The five-graph studies use Asia, Sachs, Child, Alarm and MAGIC-NIAB. RQ3 uses the frozen benchmark samples. RQ2 and RQ4 use three simulated causal models per topology and warn that familiar names may be misleading. The paper reports context overflows separately. The Overall ranking below assigns them zero.</p></details>
+<section id="exercise" hidden>
+<div class="kicker">RQ4 · Hands-on example</div>
+<h2>Can a high score hide a missed discovery?</h2>
+<p>In this illustrative greenhouse example, a timer has replaced a heat sensor as the pump trigger. Start with the original graph. Can you recover the change while keeping the other five edges?</p>
+<article>
+<div class="line buttons" id="presets"><button data-mask="126">Copy original</button><button data-mask="125">Match edit</button><button data-mask="0">Clear edges</button><button id="anon" aria-pressed="false">Hide labels</button></div>
+<div class="grid"><div><svg viewBox="0 0 570 290" role="img" aria-label="Selected greenhouse edges, also listed as checkboxes"></svg><small>Solid arrows are predictions. Dashed arrows are unselected candidates.</small></div>
+<div><h3>Change the prediction</h3><div id="edits"></div><details><summary>Five unchanged edges</summary><div id="rest"></div></details></div></div>
+<div class="metrics" aria-live="polite"><div>Directed F₁<b></b></div><div>New edge recovered<b></b></div><div>Old edge retained<b></b></div></div>
+<p id="note" aria-live="polite"></p></article></section>
+<section id="figure1">
+<div class="kicker">Figure 1 · Interactive</div>
+<h2>How does graph size affect recovery?</h2>
+<div class="board">
+<div class="line figControls"><div class="line buttons" role="group" aria-label="Figure 1 scoring protocol"><button id="paperMode">Paper budgets</button><button id="fixedMode">Fixed budget</button></div><div class="line key"><span>Language models</span><span>Data-only methods</span></div></div>
+<p id="protocol"></p>
+<small>Highest mean directed-edge F₁ among methods that processed every graph in each group. Select a group to compare methods.</small>
+<div id="sizeChoices" role="group" aria-label="Graph size and leading method"></div>
+<div class="sizeplot" id="sizeplot" role="group" aria-label="Mean directed-edge F₁ and graphs processed"></div>
+<div id="scoreInfo" aria-live="polite"></div>
+<small>Select a method for its exact score. Each graph carries equal weight. Invalid responses score zero.</small>
+<details id="networkExplorer"><summary>Explore 31 graphs and their sample budgets</summary>
+<div id="graphInfo" aria-live="polite"></div>
+<div id="networkLayout">
+<div id="inventory" role="group" aria-label="Select a reference graph"></div>
+<div id="networkViewer">
+<div class="line"><h3 id="networkName"></h3><div class="line buttons" role="group" aria-label="Diagram zoom">
+<button id="zoomOut" aria-label="Zoom out">−</button><button id="zoomFit" aria-label="Fit graph to view">Fit</button><button id="zoomIn" aria-label="Zoom in">+</button>
+</div></div>
+<div id="networkPane" tabindex="0" role="region" aria-label="Scrollable network diagram">
+<div id="networkStatus" role="status"></div><img id="networkImage" hidden referrerpolicy="no-referrer" alt="">
+</div>
+<small><a id="networkLink" target="_blank" rel="noopener noreferrer">Open full diagram on bnlearn ↗</a> · Zoom in and scroll to inspect edges.</small>
+</div></div></details>
+</div>
+</section>
+<section id="figure2">
+<div class="kicker">Figure 2 · Interactive</div>
+<h2 id="pairQuestion">What changes when we add sample rows?</h2>
+<p>Compare two prompts for the same graph. Each model gets the same variable names and task instructions in both prompts. Choose which evidence to add.</p>
+<div class="board">
+<div class="exampleControls">
+<div class="line buttons" role="group" aria-label="Evidence to add"><button id="addRows">Add sample rows</button><button id="byType">By sample type</button></div>
+<div id="dataTypes" class="line buttons" role="group" aria-label="Data type"><button id="categoricalExample">Categorical</button><button id="mixedExample">Mixed</button><button id="continuousExample">Continuous</button></div>
+</div>
+<div id="sampleControls" hidden>
+<div class="line buttons" role="group" aria-label="Sample type to add"><button id="obs">Observational</button><button id="int">Interventional</button></div>
+<label><input type="checkbox" id="holdOther"> <span id="holdLabel"></span></label>
+</div>
+<div id="exampleTitle" aria-live="polite"></div>
+<div id="compareRule"></div>
+<div class="promptPair">
+<div><h3 id="beforeTitle"></h3><div id="beforePrompt"></div></div>
+<div><h3 id="afterTitle"></h3><div id="afterPrompt"></div></div>
+</div>
+<small>Three variables shown. Orange highlights the added evidence. Sample values are illustrative.</small>
+<div id="pairResults" aria-live="polite"></div>
+<small id="pairNote"></small>
+<details id="practice" class="practice"><summary>Try scoring a prediction on the three-variable excerpt</summary>
+<div class="asiaFlow">
+<div><h3>Reference graph</h3><div id="asiaTruth"></div><small>Hidden from the predictor</small></div>
+<div><h3>Your prediction</h3><div id="asiaGuess"></div>
+<div class="asiaChoices">
+<select id="asiaT"></select><select id="asiaB"></select>
+</div></div>
+</div>
+<div class="asiaScores" aria-live="polite">
+<div>Directed-edge F₁<strong id="asiaDir"></strong></div>
+<div>Skeleton F₁<strong id="asiaSkel"></strong></div>
+<div>SHD<strong id="asiaShd"></strong></div>
+<div id="asiaExplain"></div>
+</div>
+<div class="line"><small>Your edits affect only this exercise.</small><button id="asiaReset">Reset example</button></div></details>
+</div>
+</section>
+<section id="results"><div class="kicker">31 graph pairs / 558 evaluation cases</div>
+<h2>Results</h2>
+<p>Each graph carries equal weight. The leaderboard uses 500 observations and 32 interventional samples per target.</p>
+<div class="board"><div class="line buttons" id="tabs" role="group" aria-label="Graph set">
+<button>Overall · 31</button><button>CausalMix-Lite · 5</button><button>Shared context · 8</button><button>Commercial context · 21</button><button>Adaptation · 5</button></div>
+<p id="desc" aria-live="polite"></p>
+<details><summary>Which graphs?</summary><p id="graphs"></p></details>
+<table aria-describedby="desc"><thead><tr id="headers"></tr></thead><tbody></tbody></table>
+<p id="scope"></p></div></section>
+<section id="challenge"><div class="kicker">Open problem</div>
+<h2>When should a model trust prior knowledge, and when should it follow new evidence?</h2>
+<p>Help build foundation models that combine semantic knowledge with numerical data to reliably discover causal structure. Test your model on edited graphs with original and anonymous labels. Track which new edges your model finds, which unchanged edges it keeps, and which obsolete edges it still predicts.</p>
+<div class="line"><a href="#try-edit">Try a graph edit →</a><a href="https://github.com/chenyuen0103/causalmix-benchmark/blob/main/TUTORIAL.md">Run the tutorial ↗</a><a href="https://github.com/chenyuen0103/causalmix-benchmark/blob/main/SUBMISSIONS.md">Submit results ↗</a></div></section>
+<footer>Yuen Chen · Hari Sundaram · Han Zhao<br>
+<a href="https://github.com/chenyuen0103/causalmix-benchmark/blob/main/TUTORIAL.md" target="_blank" rel="noopener">Evaluation tutorial</a> ·
+<a href="https://huggingface.co/datasets/chenyuen0103/causalmixv1" target="_blank" rel="noopener">Dataset (access required)</a></footer>
+</main>
+<script>
+const {toy,boards,figure,excerpts}={"excerpts": {"examples": [{"graph": "asia", "title": "Asia", "nodes": ["tub", "bronc", "dysp"], "names": ["Tuberculosis", "Bronchitis", "Dyspnea"], "labels": ["T", "B", "D"], "types": ["categorical", "categorical", "categorical"], "meta": "Binary variables \u00b7 0 = yes, 1 = no", "rows": [[0, 1, 1], [1, 0, 1]], "results": {"GPT-6-Astra": [1.0, 1.0], "GPT-6-Luna": [1.0, 0.9803921568627451]}}, {"graph": "healthcare", "title": "Healthcare", "nodes": ["C", "H", "D"], "types": ["categorical", "categorical", "continuous"], "meta": "C: 0 = none, 1 = mild, 2 = severe\u003cbr>H: 0 = none, 1 = any \u00b7 D: continuous", "rows": [[1, 0, 0.74], [2, 1, 2.36]], "results": {"GPT-6-Astra": [0.35353535353535354, 0.9666666666666667], "GPT-6-Luna": [0.1717171717171717, 0.563081798375916]}}, {"graph": "magic-irri", "title": "MAGIC-IRRI", "nodes": ["AMY", "FT", "HT"], "types": ["continuous", "continuous", "continuous"], "meta": "All three variables take continuous values.", "rows": [[21.52, 93.14, 98.07], [18.34, 91.78, 95.61]], "results": {"GPT-6-Astra": [0.09842564276815041, 0.298476423586169], "GPT-6-Luna": [0.04938695018434365, 0.10065873496000538]}}], "labelStudy": {"GPT-6-Astra": [0.594633578981405, 0.6648651737291289], "GPT-6-Luna": [0.5113315758935671, 0.5620620770989455]}, "sampleStudy": {"GPT-6-Astra": [0.2974756729838874, 0.6106965119185245, 0.732295513566412, 0.7064141566265705], "GPT-6-Luna": [0.44869894533931287, 0.4407526967515419, 0.46163079116379574, 0.47926025291849567]}, "scores": [{"valid": true, "acyclic": true, "directed_f1": 0.0, "skeleton_f1": 0.0, "shd": 1}, {"valid": true, "acyclic": true, "directed_f1": 1.0, "skeleton_f1": 1.0, "shd": 0}, {"valid": true, "acyclic": true, "directed_f1": 0.0, "skeleton_f1": 1.0, "shd": 1}, {"valid": true, "acyclic": true, "directed_f1": 0.0, "skeleton_f1": 0.0, "shd": 2}, {"valid": true, "acyclic": true, "directed_f1": 0.6666666666666666, "skeleton_f1": 0.6666666666666666, "shd": 1}, {"valid": true, "acyclic": true, "directed_f1": 0.0, "skeleton_f1": 0.6666666666666666, "shd": 2}, {"valid": true, "acyclic": true, "directed_f1": 0.0, "skeleton_f1": 0.0, "shd": 2}, {"valid": true, "acyclic": true, "directed_f1": 0.6666666666666666, "skeleton_f1": 0.6666666666666666, "shd": 1}, {"valid": true, "acyclic": true, "directed_f1": 0.0, "skeleton_f1": 0.6666666666666666, "shd": 2}]}, "toy": {"names": ["Sun", "Timer", "Heat", "Pump", "Water", "Growth"], "edges": [[1, 3], [2, 3], [0, 2], [3, 4], [2, 5], [4, 5], [0, 5]], "metrics": [[0.0, 0.0, 0.0], [28.6, 1.0, 0.0], [0.0, 0.0, 1.0], [25.0, 1.0, 1.0], [28.6, 0.0, 0.0], [50.0, 1.0, 0.0], [25.0, 0.0, 1.0], [44.4, 1.0, 1.0], [28.6, 0.0, 0.0], [50.0, 1.0, 0.0], [25.0, 0.0, 1.0], [44.4, 1.0, 1.0], [50.0, 0.0, 0.0], [66.7, 1.0, 0.0], [44.4, 0.0, 1.0], [60.0, 1.0, 1.0], [28.6, 0.0, 0.0], [50.0, 1.0, 0.0], [25.0, 0.0, 1.0], [44.4, 1.0, 1.0], [50.0, 0.0, 0.0], [66.7, 1.0, 0.0], [44.4, 0.0, 1.0], [60.0, 1.0, 1.0], [50.0, 0.0, 0.0], [66.7, 1.0, 0.0], [44.4, 0.0, 1.0], [60.0, 1.0, 1.0], [66.7, 0.0, 0.0], [80.0, 1.0, 0.0], [60.0, 0.0, 1.0], [72.7, 1.0, 1.0], [28.6, 0.0, 0.0], [50.0, 1.0, 0.0], [25.0, 0.0, 1.0], [44.4, 1.0, 1.0], [50.0, 0.0, 0.0], [66.7, 1.0, 0.0], [44.4, 0.0, 1.0], [60.0, 1.0, 1.0], [50.0, 0.0, 0.0], [66.7, 1.0, 0.0], [44.4, 0.0, 1.0], [60.0, 1.0, 1.0], [66.7, 0.0, 0.0], [80.0, 1.0, 0.0], [60.0, 0.0, 1.0], [72.7, 1.0, 1.0], [50.0, 0.0, 0.0], [66.7, 1.0, 0.0], [44.4, 0.0, 1.0], [60.0, 1.0, 1.0], [66.7, 0.0, 0.0], [80.0, 1.0, 0.0], [60.0, 0.0, 1.0], [72.7, 1.0, 1.0], [66.7, 0.0, 0.0], [80.0, 1.0, 0.0], [60.0, 0.0, 1.0], [72.7, 1.0, 1.0], [80.0, 0.0, 0.0], [90.9, 1.0, 0.0], [72.7, 0.0, 1.0], [83.3, 1.0, 1.0], [28.6, 0.0, 0.0], [50.0, 1.0, 0.0], [25.0, 0.0, 1.0], [44.4, 1.0, 1.0], [50.0, 0.0, 0.0], [66.7, 1.0, 0.0], [44.4, 0.0, 1.0], [60.0, 1.0, 1.0], [50.0, 0.0, 0.0], [66.7, 1.0, 0.0], [44.4, 0.0, 1.0], [60.0, 1.0, 1.0], [66.7, 0.0, 0.0], [80.0, 1.0, 0.0], [60.0, 0.0, 1.0], [72.7, 1.0, 1.0], [50.0, 0.0, 0.0], [66.7, 1.0, 0.0], [44.4, 0.0, 1.0], [60.0, 1.0, 1.0], [66.7, 0.0, 0.0], [80.0, 1.0, 0.0], [60.0, 0.0, 1.0], [72.7, 1.0, 1.0], [66.7, 0.0, 0.0], [80.0, 1.0, 0.0], [60.0, 0.0, 1.0], [72.7, 1.0, 1.0], [80.0, 0.0, 0.0], [90.9, 1.0, 0.0], [72.7, 0.0, 1.0], [83.3, 1.0, 1.0], [50.0, 0.0, 0.0], [66.7, 1.0, 0.0], [44.4, 0.0, 1.0], [60.0, 1.0, 1.0], [66.7, 0.0, 0.0], [80.0, 1.0, 0.0], [60.0, 0.0, 1.0], [72.7, 1.0, 1.0], [66.7, 0.0, 0.0], [80.0, 1.0, 0.0], [60.0, 0.0, 1.0], [72.7, 1.0, 1.0], [80.0, 0.0, 0.0], [90.9, 1.0, 0.0], [72.7, 0.0, 1.0], [83.3, 1.0, 1.0], [66.7, 0.0, 0.0], [80.0, 1.0, 0.0], [60.0, 0.0, 1.0], [72.7, 1.0, 1.0], [80.0, 0.0, 0.0], [90.9, 1.0, 0.0], [72.7, 0.0, 1.0], [83.3, 1.0, 1.0], [80.0, 0.0, 0.0], [90.9, 1.0, 0.0], [72.7, 0.0, 1.0], [83.3, 1.0, 1.0], [90.9, 0.0, 0.0], [100.0, 1.0, 0.0], [83.3, 0.0, 1.0], [92.3, 1.0, 1.0]]}, "boards": [{"graphs": ["alarm", "andes", "arth150", "asia", "barley", "cancer", "child", "diabetes", "earthquake", "ecoli70", "hailfinder", "healthcare", "hepar2", "insurance", "link", "magic-irri", "magic-niab", "mehra-original", "mildew", "munin", "munin1", "munin2", "munin3", "munin4", "pathfinder", "pigs", "sachs", "sangiovese", "survey", "water", "win95pts"], "failed": 6, "nonconverged": 20, "rows": [["GIES", 0.5948224641069738, null, 31], ["HC-BIC", 0.5755808575119156, null, 31], ["TabCausal", 0.5371935878941653, null, 31], ["GPT-6-Astra", 0.5056687262195357, "60/63", 31, 21], ["GPT-6-Luna", 0.2713247409233295, "52/63", 31, 21], ["Qwen3-Next-80B-A3B-Thinking-FP8", 0.11560880194442415, "26/36", 31, 12], ["gpt-oss-120b", 0.07850029425471307, "17/24", 31, 8], ["Qwen3-4B-Thinking-2507", 0.06133342367585468, "20/36", 31, 12], ["Skywork-OR1-32B", 0.03889456527027685, "12/24", 31, 8], ["Qwen3.8-27B", 0.03225806451612903, "3/36", 31, 12], ["ENCO", 0.5822258499564953, null, 22]]}, {"graphs": ["asia", "cancer", "child", "earthquake", "sachs"], "failed": 0, "nonconverged": 4, "rows": [["GPT-6-Astra", 0.9834295900178253, "15/15", 5, 5], ["GIES", 0.8703506311360448, null, 5], ["HC-BIC", 0.8703506311360448, null, 5], ["GPT-6-Luna", 0.7766153291726047, "15/15", 5, 5], ["ENCO", 0.6223232323232323, null, 5], ["TabCausal", 0.6145504360138506, null, 5], ["Qwen3-Next-80B-A3B-Thinking-FP8", 0.43717115786883226, "9/15", 5, 5], ["gpt-oss-120b", 0.29348026902195934, "9/15", 5, 5], ["Skywork-OR1-32B", 0.20012066365007541, "6/15", 5, 5], ["Qwen3.8-27B", 0.2, "3/15", 5, 5], ["Qwen3-4B-Thinking-2507", 0.19004062853301024, "8/15", 5, 5]]}, {"graphs": ["asia", "cancer", "child", "earthquake", "healthcare", "insurance", "sachs", "survey"], "failed": 0, "nonconverged": 6, "rows": [["GPT-6-Astra", 0.966992038098068, "24/24", 8, 8], ["GIES", 0.7532992880006979, null, 8], ["HC-BIC", 0.7321004575913412, null, 8], ["GPT-6-Luna", 0.6874191909270173, "24/24", 8, 8], ["ENCO", 0.5997527935027935, null, 8], ["TabCausal", 0.550313316576052, null, 8], ["Qwen3-Next-80B-A3B-Thinking-FP8", 0.3950227318998396, "16/24", 8, 8], ["gpt-oss-120b", 0.30418864023701314, "17/24", 8, 8], ["Qwen3-4B-Thinking-2507", 0.17901145306919164, "12/24", 8, 8], ["Skywork-OR1-32B", 0.1507164404223228, "12/24", 8, 8], ["Qwen3.8-27B", 0.125, "3/24", 8, 8]]}, {"graphs": ["alarm", "asia", "barley", "cancer", "child", "earthquake", "ecoli70", "hailfinder", "healthcare", "hepar2", "insurance", "magic-irri", "magic-niab", "mehra-original", "mildew", "pathfinder", "sachs", "sangiovese", "survey", "water", "win95pts"], "failed": 3, "nonconverged": 16, "rows": [["GPT-6-Astra", 0.746463357752648, "60/63", 21, 21], ["GIES", 0.69605513772524, null, 21], ["HC-BIC", 0.6462726572280563, null, 21], ["TabCausal", 0.6307957786467602, null, 21], ["GPT-6-Luna", 0.4005269985058673, "52/63", 21, 21], ["ENCO", 0.5662131778237794, null, 18]]}, {"graphs": ["asia", "cancer", "child", "earthquake", "sachs"], "rows": [["HC-BIC", 0.8965480895915678, 1.0, 0.0, 0.7883982683982684]]}], "figure": {"graphs": [{"name": "Cancer", "nodes": 5, "edges": 4, "family": "Categorical", "group": 0, "budget": [500, 32]}, {"name": "Earthquake", "nodes": 5, "edges": 4, "family": "Categorical", "group": 0, "budget": [500, 32]}, {"name": "Survey", "nodes": 6, "edges": 6, "family": "Categorical", "group": 0, "budget": [500, 32]}, {"name": "Healthcare", "nodes": 7, "edges": 9, "family": "Mixed", "group": 0, "budget": [500, 32]}, {"name": "Asia", "nodes": 8, "edges": 8, "family": "Categorical", "group": 0, "budget": [500, 32]}, {"name": "Sachs", "nodes": 11, "edges": 17, "family": "Categorical", "group": 0, "budget": [500, 32]}, {"name": "Sangiovese", "nodes": 15, "edges": 55, "family": "Mixed", "group": 0, "budget": [500, 32]}, {"name": "Child", "nodes": 20, "edges": 25, "family": "Categorical", "group": 1, "budget": [500, 32]}, {"name": "Mehra-original", "nodes": 24, "edges": 71, "family": "Mixed", "group": 1, "budget": [500, 32]}, {"name": "Insurance", "nodes": 27, "edges": 52, "family": "Categorical", "group": 1, "budget": [500, 32]}, {"name": "Water", "nodes": 32, "edges": 66, "family": "Categorical", "group": 1, "budget": [500, 32]}, {"name": "Mildew", "nodes": 35, "edges": 46, "family": "Categorical", "group": 1, "budget": [500, 32]}, {"name": "Alarm", "nodes": 37, "edges": 46, "family": "Categorical", "group": 1, "budget": [500, 32]}, {"name": "MAGIC-NIAB", "nodes": 44, "edges": 66, "family": "Continuous", "group": 1, "budget": [500, 32]}, {"name": "Ecoli70", "nodes": 46, "edges": 70, "family": "Continuous", "group": 1, "budget": [500, 32]}, {"name": "Barley", "nodes": 48, "edges": 84, "family": "Categorical", "group": 1, "budget": [500, 32]}, {"name": "Hailfinder", "nodes": 56, "edges": 66, "family": "Categorical", "group": 1, "budget": [500, 32]}, {"name": "MAGIC-IRRI", "nodes": 64, "edges": 102, "family": "Continuous", "group": 1, "budget": [500, 32]}, {"name": "Hepar2", "nodes": 70, "edges": 123, "family": "Categorical", "group": 1, "budget": [500, 32]}, {"name": "Win95pts", "nodes": 76, "edges": 112, "family": "Categorical", "group": 1, "budget": [500, 32]}, {"name": "ARTH150", "nodes": 107, "edges": 150, "family": "Continuous", "group": 2, "budget": [0, 16]}, {"name": "Pathfinder", "nodes": 109, "edges": 195, "family": "Categorical", "group": 2, "budget": [500, 32]}, {"name": "Munin1", "nodes": 186, "edges": 273, "family": "Categorical", "group": 2, "budget": [600, 8]}, {"name": "Andes", "nodes": 223, "edges": 338, "family": "Categorical", "group": 2, "budget": [0, 8]}, {"name": "Diabetes", "nodes": 413, "edges": 602, "family": "Categorical", "group": 2, "budget": [0, 2]}, {"name": "Pigs", "nodes": 441, "edges": 592, "family": "Categorical", "group": 2, "budget": [0, 2]}, {"name": "Link", "nodes": 724, "edges": 1125, "family": "Categorical", "group": 2, "budget": [500, 0]}, {"name": "Munin2", "nodes": 1003, "edges": 1244, "family": "Categorical", "group": 2, "budget": [300, 0]}, {"name": "Munin4", "nodes": 1038, "edges": 1388, "family": "Categorical", "group": 2, "budget": [300, 0]}, {"name": "Munin (full)", "nodes": 1041, "edges": 1397, "family": "Categorical", "group": 2, "budget": [300, 0]}, {"name": "Munin3", "nodes": 1041, "edges": 1306, "family": "Categorical", "group": 2, "budget": [300, 0]}], "rows": [{"name": "GPT-6-Astra", "llm": true, "groups": [[0.8926278395255027, 7, 0.8926278395255027, 7], [0.7043977251681824, 13, 0.7043977251681827, 13], [0.36456586893604415, 11, 0.024560473540065377, 1]]}, {"name": "GPT-6-Luna", "llm": true, "groups": [[0.6733430408532062, 7, 0.6733430408532062, 7], [0.2309634095272843, 13, 0.23096340952728428, 13], [0.06704606912588876, 11, 0.06319466898146125, 1]]}, {"name": "HC-BIC", "llm": false, "groups": [[0.6867709351580319, 7], [0.6464783424891428, 13], [0.42103559858220924, 11]]}, {"name": "ENCO", "llm": false, "groups": [[0.5066688897540595, 7], [0.6176988606087793, 10], [0.6170595729353372, 5]]}, {"name": "GIES", "llm": false, "groups": [[0.7078407768459325, 7], [0.7156274178622358, 13], [0.3801322288350542, 11]]}, {"name": "TabCausal", "llm": false, "groups": [[0.5879836083855307, 7], [0.676025218988255, 13], [0.34079891992482686, 11]]}, {"name": "Qwen3.8-27B", "llm": true, "groups": [[0.16666666666666666, 6, 0.14285714285714285, 6], [0.0, 6, 0.0, 6], [null, 0, 0.0, 0]]}, {"name": "gpt-oss-120b", "llm": true, "groups": [[0.3687018928561021, 6, 0.3160301938766589, 6], [0.11064888237974613, 2, 0.017022904981499404, 2], [null, 0, 0.0, 0]]}, {"name": "Skywork-OR1-32B", "llm": true, "groups": [[0.16163901458019106, 6, 0.1385477267830209, 6], [0.11794871794871796, 2, 0.01814595660749507, 2], [null, 0, 0.0, 0]]}, {"name": "Qwen3-Next-80B", "llm": true, "groups": [[0.4870539953873287, 6, 0.4174748531891389, 6], [0.11025814799219603, 6, 0.05088837599639817, 6], [null, 0, 0.0, 0]]}, {"name": "Qwen3-4B-Thinking", "llm": true, "groups": [[0.21542612347210047, 6, 0.18465096297608613, 6], [0.10146323218648205, 6, 0.046829184086068634, 6], [null, 0, 0.0, 0]]}]}}, $=id=>document.getElementById(id);
+// Published means from Section 6. The 31-graph ranking uses the live board definition.
+const questions=[
+ ['Can a frontier LLM outperform classical methods?', ['Paper · 21 graphs','Overall · 31 graphs'],
+ [['GPT-6-Astra vs. GIES · Full budget · Mean directed-edge F₁', [['Astra · metadata only',59.18],['GIES',69.61],['Astra · metadata + tables',74.65,1]],
+ 'With metadata alone, GPT-6-Astra trails GIES. Adding the sample tables puts it 5.04 percentage points ahead of GIES, the strongest data-only method with complete coverage. GPT-6-Astra outscores GIES on 13 graphs, trails on seven and ties on one.','Paper §6.1 · Table 2 · Original labels, 500 observations and 32 interventional samples per target.'],
+ ['Fixed budget · Mean directed-edge F₁ · Context overflows score zero',
+ boards[0].rows.filter(r=>['GIES','GPT-6-Astra','HC-BIC','TabCausal'].includes(r[0])).map(r=>[r[0],100*r[1],r[0]==='GPT-6-Astra']),
+ 'GIES leads at the fixed budget across 31 graphs. Ten full tables exceed GPT-6-Astra’s context window. These ten zeros lower its mean to 50.57%.','Public leaderboard · Four highest-ranked methods. See Results for every model.']]],
+ ['Do interventions help distinguish cause from effect?', ['Observations only','Add interventions'],
+ [['GPT-6-Astra · Five simulated systems · Anonymous labels',[['Skeleton F₁',75.19],['Directed-edge F₁',36.35],['Orientation accuracy',49.13,1]],
+ 'With 500 observations, GPT-6-Astra finds many connected pairs. It gets the direction right about half the time on pairs it recovers under both conditions.','Paper §6.2 · Table 3b · Skeleton F₁ ignores edge direction.'],
+ ['GPT-6-Astra · Same observations plus 32 interventional samples per target',[['Skeleton F₁',74.17],['Directed-edge F₁',54.13],['Orientation accuracy',73.93,1]],
+ 'Orientation accuracy rises from 49.13% to 73.93% while skeleton F₁ barely changes. Interventions mainly help identify which variable causes which.','Paper §6.2 · Table 3b · Orientation uses true adjacencies recovered in both conditions.']]],
+ ['When do variable names help?', ['Five reference graphs','Child example','Names vs. metadata'],
+ [['GPT-6-Astra · Mean directed-edge F₁',[['Original · metadata',66.49],['Anonymous · tables',72.37],['Original · tables',83.81,1]],
+ 'Combining original labels and sample tables beats both alternatives on four of five graphs. On Asia, metadata alone already gives perfect recovery.','Paper §6.3 · Figure 6 · Both table prompts include metadata. Anonymization masks variable and state labels.'],
+ ['GPT-6-Astra · Child · Directed-edge F₁',[['Original · metadata',80],['Anonymous · tables',81.18],['Original · tables',98.67,1]],
+ 'On Child, adding samples to the original metadata raises F₁ by 18.67 points. Masking labels while keeping those samples drops F₁ to 81.18%.','Paper §6.3 · Same samples and column order for both table prompts.'],
+ ['Five reference graphs · No sample rows · Mean directed-edge F₁',
+  Object.entries(excerpts.labelStudy).flatMap(([model,[names,meta]])=>[[model+' · names',100*names],[model+' · metadata',100*meta,1]]),
+  'Mean directed-edge F₁ rises for both models when the prompt describes variable types, states and encodings alongside the names.',
+  'Reference benchmark · Asia, Sachs, Child, Alarm and MAGIC-NIAB. The separate sample study in Table 3 uses new mechanisms and warns that familiar labels may mislead, so its metadata baseline differs.']]],
+ ['Do models follow the data when relationships change?', ['Before the edits','After the edits','Hide labels after edits'],
+ [['GPT-6-Astra · Original samples · Original labels',[['New edges found ↑',0,1],['Old edges retained ↓',69.75]],
+ 'Before the edit, GPT-6-Astra predicts many edges that will be removed. Switch to the edited samples to see whether the predictions change.','Paper §6.4 · Figure 7 · The same added and removed edges are tracked in both conditions.'],
+ ['GPT-6-Astra · Edited samples · Same labels',[['New edges found ↑',52.13,1],['Old edges retained ↓',10.74]],
+ 'GPT-6-Astra drops most obsolete edges but finds only about half the new ones. GPT-6-Luna finds 2.48% of new edges. Select Hide labels after edits to see how familiar labels affect recovery.','Paper §6.4 · Figure 7 · Five simulated systems. Higher recall and lower retention indicate better adaptation.'],
+ ['GPT-6-Astra · Five edited graphs · Same samples, different labels',[['New · original labels',52.13],['New · anonymous',64.50,1],['Unchanged · original',59.73,1],['Unchanged · anonymous',48.34]],
+ 'Hiding variable and state labels raises new-edge recall on every edited graph. The cost is lower recall of unchanged edges and more spurious edges, from 3.62 to 8.11 per response.','Paper §6.4 · Mean recall by edge type. The samples and graph edits stay fixed.']]],
+ ['Can a model improve a graph estimated from data?', ['GPT-6-Astra','GPT-6-Luna'],
+ [['31 graphs · Graph-specific budgets · Mean directed-edge F₁',[['HC-BIC starting graph',53.89],['Direct prediction',62.63],['Revised graph',69.13,1]],
+ 'GPT-6-Astra improves on its own direct prediction by 6.50 points and on HC-BIC by 15.24 points.','Paper §6.5 · The revision prompt supplies the HC-BIC graph alongside the samples.'],
+ ['31 graphs · Graph-specific budgets · Mean directed-edge F₁',[['HC-BIC starting graph',53.89],['Direct prediction',27.27],['Revised graph',50.17,1]],
+ 'GPT-6-Luna gains 22.90 points over direct prediction, yet the revised graph still trails the starting graph by 3.72 points.','Paper §6.5 · HC-BIC uses the paper’s graph-specific budgets here.']]],
+ ['What makes compact tables useful?', ['Re-encode the same samples','Then add more samples'],
+ [['GPT-6-Astra · Ten reduced-budget graphs · F₁ gain over raw JSON',[['Packed rows',4.18],['Compact histogram',6.87,1],['Block dictionary',4.95]],
+ 'Changing only the encoding saves 75–78% of input tokens and improves recovery on average. On the 21 graphs where full tables fit, compact encodings instead lower mean F₁.','Paper §6.6 · Figure 9a · Gains in percentage points. Each encoding preserves the samples.'],
+ ['GPT-6-Astra · Same ten graphs · Additional F₁ gain from more samples',[['Packed rows',3.61],['Compact histogram',1.04,1],['Block dictionary',3.11]],
+ 'For each encoding, the extra samples help less than the initial change in format. Compact histograms gain 6.87 points from re-encoding and another 1.04 from adding samples.','Paper §6.6 · Figure 9a · Each gain is relative to the same encoding at the smaller budget.']]]
+];
+const menu=document.querySelectorAll('[data-q]'),options=document.querySelectorAll('#options button');
+function study(q,k=0){
+ const [title,labels,views]=questions[q], [sample,values,finding,source]=views[k];
+ menu.forEach((b,i)=>b.setAttribute('aria-pressed',i===q));
+ $('nextStudy').textContent=nextSteps[q]+' →';
+ $('nextStudy').href=q===5?'#figure1':'#rq'+(q+2);
+ options.forEach((b,i)=>{b.hidden=i>=labels.length;b.textContent=labels[i]||'';b.setAttribute('aria-pressed',i===k);b.onclick=()=>study(q,i)});
+ $('exercise').hidden=q!==3;
+ $('question').textContent=title;$('sample').textContent=sample;$('finding').textContent=finding;$('source').textContent=source;
+ $('chart').replaceChildren();
+ for(const [label,value,highlight] of values){
+  const row=document.createElement('div'),name=document.createElement('span'),rail=document.createElement('span'),fill=document.createElement('i'),number=document.createElement('b');
+  row.className=highlight?'measure highlight':'measure';rail.className='rail';
+  name.textContent=label;fill.style.width=(value/(q===5?8:100)*100)+'%';
+  number.textContent=q===5?'+'+value.toFixed(2)+' pp':value.toFixed(2)+'%';
+  rail.append(fill);row.append(name,rail,number);$('chart').append(row);
+ }
+}
+const nextSteps=['What do interventions add?', 'What do names contribute?', 'What if relationships change?', 'Can models improve a starting graph?', 'Can we fit more samples?', 'Compare graph sizes'];
+function routeStudy(){
+ const route=location.hash.slice(1);
+ const match=/^rq([1-6])$/.exec(route);
+ const focus=route==='try-edit'?'exercise':'study';
+ if(match)study(Number(match[1])-1);
+ else if(route==='rq1-overall')study(0,1);
+ else if(route==='rq2-interventions')study(1,1);
+ else if(route==='rq3-metadata')study(2,2);
+ else if(route==='rq4-edited')study(3,1);
+ else if(route==='rq4-labels')study(3,2);
+ else if(route==='try-edit')study(3,1);
+ else return;
+ $(focus).scrollIntoView({block:'start'});
+}
+menu.forEach((b,i)=>b.onclick=()=>study(i));
+study(0);
+if(typeof window!=='undefined'){
+ window.addEventListener('hashchange',routeStudy);
+ window.addEventListener('load',routeStudy);
+ document.addEventListener('click',e=>{
+  const link=e.target.closest('a[href^="#"]');
+  if(link&&link.hash===location.hash)routeStudy();
+ });
+}
+
+// Figure 1 uses graph-level means. Null and a measured zero have different meanings.
+const bins=['<20','20–99','≥100'];
+const sizes=bins.map((_,j)=>figure.graphs.filter(g=>g.group===j).length);
+const graphKeys=[],groupHeads=[],dotKeys=[];
+let fixed=false,chosenGraph=null,currentSize=0,chosenScore=0;
+function element(tag,parent,cls='',text=''){
+ const node=document.createElement(tag);node.className=cls;node.textContent=text;parent.append(node);return node;
+}
+// Load only the selected diagram, directly from the public network catalog.
+const catalog='https://www.bnlearn.com/bnrepository/';
+function diagramURL(g){
+ const name=g.name==='Munin (full)'?'munin':g.name.toLowerCase();
+ const folder=/^munin[1-4]$/.test(name)?'munin4':name;
+ return catalog+(name==='mehra-original'?'mehra/mehra-complete':folder+'/'+name)+'.svg';
+}
+let zoom=1,displayedGraph=null;
+function setZoom(next){
+ const pane=$('networkPane'),ratio=next/zoom;
+ const x=(pane.scrollLeft+pane.clientWidth/2)*ratio-pane.clientWidth/2;
+ const y=(pane.scrollTop+pane.clientHeight/2)*ratio-pane.clientHeight/2;
+ zoom=next;
+ $('networkImage').style.width=(100*zoom)+'%';
+ $('networkImage').style.height=(100*zoom)+'%';
+ pane.scrollLeft=x;pane.scrollTop=y;
+ $('zoomOut').disabled=zoom<=1;
+ $('zoomIn').disabled=zoom>=16;
+ $('zoomFit').textContent=zoom===1?'Fit':'Fit · '+zoom+'×';
+}
+$('zoomIn').onclick=()=>setZoom(Math.min(16,zoom*2));
+$('zoomOut').onclick=()=>setZoom(Math.max(1,zoom/2));
+$('zoomFit').onclick=()=>setZoom(1);
+function showNetwork(g){
+ if(displayedGraph===g)return;
+ displayedGraph=g;
+ const image=$('networkImage'),status=$('networkStatus');
+ $('networkName').textContent=g.name;
+ $('networkLink').href=diagramURL(g);
+ image.hidden=true;
+ status.textContent='Loading '+g.name+'…';
+ image.onload=()=>{status.textContent='';image.hidden=false;setZoom(1)};
+ image.onerror=()=>{status.textContent='Diagram unavailable. Try the bnlearn link below.'};
+ image.alt=g.name+' reference network with '+g.nodes+' variables and '+g.edges+' directed edges';
+ image.src=diagramURL(g);
+}
+$('networkExplorer').ontoggle=()=>{if($('networkExplorer').open)showNetwork(chosenGraph)};
+function inspectGraph(g){
+ chosenGraph=g;
+ if($('networkExplorer').open)showNetwork(g);
+ graphKeys.forEach(([graph,key])=>key.setAttribute('aria-pressed',graph===g));
+ const [n,m]=fixed?[500,32]:g.budget;
+ $('graphInfo').textContent=g.name+' · '+g.family+' · '+g.nodes.toLocaleString('en-US')+' variables · '+g.edges.toLocaleString('en-US')+' edges · LLM budget of '+n+' observations and '+m+' interventional samples per target.';
+}
+for(const family of ['Categorical','Mixed','Continuous']){
+ const members=figure.graphs.filter(g=>g.family===family);
+ element('b',$('inventory'),'',family+' ('+members.length+')');
+ members.forEach(g=>{
+  const btn=element('button',$('inventory'),'',g.name);
+  btn.onclick=()=>{
+   inspectGraph(g);
+   if(typeof matchMedia==='function'&&matchMedia('(max-width:780px)').matches)
+    $('networkViewer').scrollIntoView({block:'nearest'});
+  };
+  graphKeys.push([g,btn]);
+ });
+}
+function entry(row,j){
+ const group=row.groups[j],offset=fixed&&row.llm?2:0;
+ return {score:group[offset],covered:group[offset+1]};
+}
+function inspectScore(i,j){
+ chosenScore=i;
+ const row=figure.rows[i],{score,covered}=entry(row,j);
+ dotKeys.forEach(([a,b,key])=>key.setAttribute('aria-pressed',a===i&&b===j));
+ const detail=covered===sizes[j]?'':!row.llm?' Unavailable ENCO fits are excluded.':
+  fixed?' Context overflows score zero.':score===null?' No prompts fit the context window.':' The mean excludes context overflows.';
+ $('scoreInfo').textContent=row.name+' · '+bins[j]+' variables · '+(score===null?'CTX':(score*100).toFixed(2)+'% directed-edge F₁')+' · '+covered+'/'+sizes[j]+' graphs processed.'+detail;
+}
+function rankedGroup(j){
+ return figure.rows.map((row,i)=>({row,i,...entry(row,j)}))
+  .sort((a,b)=>Number(b.covered===sizes[j])-Number(a.covered===sizes[j])||(b.score??-1)-(a.score??-1));
+}
+bins.forEach((_,j)=>{
+ const key=element('button',$('sizeChoices'));
+ key.onclick=()=>{currentSize=j;drawFigure(fixed)};
+ groupHeads.push(key);
+});
+function drawFigure(mode){
+ fixed=mode;
+ $('paperMode').setAttribute('aria-pressed',!mode);$('fixedMode').setAttribute('aria-pressed',mode);
+ $('protocol').textContent=mode?'Every method gets 500 observations and 32 interventional samples per target. Context overflows score zero.':'LLMs receive fewer samples on ten large graphs. Their means exclude prompts that exceed context limits. Data-only methods use 500 observations and 32 interventional samples per target.';
+ groupHeads.forEach((h,j)=>{
+  const best=rankedGroup(j)[0];
+  h.replaceChildren();h.setAttribute('aria-pressed',String(j===currentSize));
+  element('span',h,'',bins[j]+' variables');
+  element('small',h,'',sizes[j]+' graphs');
+  element('strong',h,'',(100*best.score).toFixed(1)+'%');
+  element('span',h,'',best.row.name);
+ });
+ const j=currentSize,plot=$('sizeplot'),rows=rankedGroup(j);
+ plot.replaceChildren();dotKeys.length=0;
+ const head=element('div',plot,'rankrow rankhead');
+ element('span',head,'','Method');
+ const axis=element('div',head);
+ for(const tick of ['0','50','100'])element('span',axis,'',tick);
+ element('span',head,'','F₁ (%)');element('span',head,'','Graphs');
+ let partial=false;
+ for(const {row,i,score,covered} of rows){
+  const win=covered===sizes[j]&&score===rows[0].score;
+  if(!partial&&covered<sizes[j]){
+   partial=true;
+   const note=fixed?'LLM overflows score zero.':rows.some(r=>r.score===null)?'CTX means no prompt fit.':'LLM means exclude context overflows.';
+   const enco=rows.some(r=>!r.row.llm&&r.covered<sizes[j])?' Missing ENCO fits are excluded.':'';
+   element('div',plot,'partial','Partial coverage · '+note+enco);
+  }
+  const btn=element('button',plot,'rankrow dotcell'+(win?' winner':'')+(score===null?' empty':''));
+  element('span',btn,'',row.name);
+  const line=element('i',btn);
+  if(score!==null){
+   btn.style.setProperty('--ink',row.llm?'var(--blue)':'var(--orange)');
+   element('em',line).style.setProperty('--value',score*100+'%');
+  }
+  element('span',btn,'',score===null?'CTX':(score*100).toFixed(1));
+  element('span',btn,'',covered+'/'+sizes[j]);
+  btn.setAttribute('aria-label',row.name+', '+bins[j]+' variables, '+(score===null?'context exceeded':(100*score).toFixed(2)+'%')+', '+covered+'/'+sizes[j]+' graphs'+(win?', highest complete mean':''));
+  btn.onclick=()=>inspectScore(i,j);dotKeys.push([i,j,btn]);
+ }
+ inspectScore(chosenScore,j);
+ inspectGraph(chosenGraph||figure.graphs[0]);
+}
+$('paperMode').onclick=()=>drawFigure(false);
+$('fixedMode').onclick=()=>drawFigure(true);
+drawFigure(false);
+const xy=[[62,47],[62,239],[208,122],[208,239],[366,239],[508,122]];
+let mask=126, anon=false;
+const boxes=toy.edges.map(([a,b],i)=>{
+ const l=document.createElement('label'),c=document.createElement('input'); c.type='checkbox';
+ c.onchange=()=>draw(mask^(1<<i));l.append(c,document.createElement('span'));$(i<2?'edits':'rest').append(l);return c;
+});
+function draw(m){
+ mask=m;const names=toy.names.map((n,i)=>anon?'X'+(i+1):n);
+ const [f,newEdge,oldEdge]=toy.metrics[mask];
+ document.querySelectorAll('.metrics b').forEach((n,i)=>n.textContent=[f+'%',newEdge?'Yes':'No',oldEdge?'Yes':'No'][i]);
+ $('note').textContent=m===126?'Five of six edges still match. The prediction misses the new edge and keeps the obsolete one.':m===125?'All six edges match the edited graph.':(newEdge?'New edge recovered. ':'New edge missing. ')+(oldEdge?'Old edge still present. ':'Old edge absent. ')+toy.edges.slice(2).filter((e,i)=>mask&(1<<(i+2))).length+' of 5 unchanged edges recovered.';
+ let svg='';
+ toy.edges.forEach(([a,b],i)=>{
+ const on=!!(mask&(1<<i)), col=['#00805c','#ba4823'][i]||'#4d6871';
+ boxes[i].checked=on;boxes[i].nextSibling.textContent=names[a]+' → '+names[b]+([' (new)',' (old)'][i]||'');
+ const [x,y]=xy[a],[u,v]=xy[b],dx=u-x,dy=v-y,r=Math.min(49/Math.abs(dx),21/Math.abs(dy));
+ svg+='<g opacity="'+(on?1:.46)+'"><line x1="'+x+'" y1="'+y+'" x2="'+(u-r*dx)+'" y2="'+(v-r*dy)+'" stroke="'+col+'" stroke-width="3" stroke-dasharray="'+(on?'none':'6 6')+'"/><path transform="translate('+(u-r*dx)+' '+(v-r*dy)+') rotate('+Math.atan2(dy,dx)*180/Math.PI+')" fill="'+col+'" d="M0 0L-12 -6L-12 6Z"/></g>';
+ });
+ names.forEach((n,i)=>{const [x,y]=xy[i];svg+='<rect x="'+(x-48)+'" y="'+(y-20)+'" width="96" height="40" rx="10" fill="#f2f7f6" stroke="#9fbab3"/><text x="'+x+'" y="'+(y+6)+'">'+n+'</text>'});
+ document.querySelector('#exercise svg').innerHTML=svg;
+ document.querySelectorAll('[data-mask]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.mask)===mask));
+ $('anon').setAttribute('aria-pressed',anon);$('anon').textContent=anon?'Show labels':'Hide labels';
+}
+document.querySelectorAll('[data-mask]').forEach(b=>b.onclick=()=>draw(Number(b.dataset.mask)));
+$('anon').onclick=()=>{anon=!anon;draw(mask)};
+function board(i){
+ document.querySelectorAll('#tabs button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+ const {graphs,rows,nonconverged}=boards[i], size=graphs.length, edits=i===4;
+ $('graphs').textContent=graphs.join(' · ');
+ $('desc').textContent=[
+  'Mean directed F₁ across 31 graphs. A graph scores zero if its full raw table exceeds the model’s context window. Every graph counts equally.',
+  'Five original Lite graphs. Compare seven LLMs and four data-only methods.',
+  'Eight graphs whose full tables fit every LLM’s context window.',
+  'The 21 graphs whose full tables fit both commercial LLMs. Only methods with complete coverage receive a rank.',
+  'HC-BIC on the five modified Lite graphs. Only HC-BIC has verified results for these edits.'
+ ][i];
+ const header=$('headers'),body=document.querySelector('tbody');
+ header.replaceChildren();body.replaceChildren();
+ for(const label of edits?['Metric','HC-BIC']:['Method','Directed F₁ ↑',i===0?'Graphs processed':'Graphs','Valid LLM outputs']){
+  const th=document.createElement('th');th.textContent=label;th.scope='col';header.append(th);
+ }
+ const percent=v=>(v*100).toFixed(2)+'%';
+ if(edits){
+  ['New edges recovered ↑','Removed edges still predicted ↓','Unchanged edges recovered ↑','Directed F₁ ↑'].forEach((label,j)=>{
+   const row=body.insertRow();row.insertCell().textContent=label;
+   row.insertCell().textContent=percent(rows[0][[2,3,4,1][j]]);
+  });
+  $('scope').textContent='One fit per modified graph with the original labels. The first three metrics measure how predictions follow each edit. Directed F₁ measures recovery of the entire modified graph.';
+  return;
+ }
+ let rank=0, previous;
+ rows.forEach(([name,value,valid,count,processed=count],j)=>{
+  const row=body.insertRow(),partial=count!==size,score=percent(value);
+  if(score!==previous)rank=j+1;
+  previous=score;
+  if(partial)row.className='partial';
+  const num=document.createElement('span');num.className='rank';num.textContent=partial?'NR':rank;
+  row.insertCell().append(num,name);
+  const cell=row.insertCell(),bar=document.createElement('span');bar.className='bar';
+  bar.append(document.createElement('i'));bar.firstChild.style.width=value*100+'%';cell.append(bar,score);
+  row.insertCell().textContent=processed+'/'+size;row.insertCell().textContent=valid||'—';
+ });
+ const enco=rows.find(r=>r[0]==='ENCO')[3];
+ $('scope').textContent='Original labels and raw tables from the paper archive. Validity counts cover three responses per processed graph. Invalid outputs score zero. A dash marks data-only methods. '+(i!==1?'Numerical precision varies by model. ':'')+(i===0?'Reduced-budget scores are excluded. ':'')+
+  'ENCO reached its training limit without convergence on '+nonconverged+' of '+enco+' scored graphs.'+
+  (enco<size?' ENCO is unranked (NR). Its mean covers only completed graphs. '+boards[i].failed+' fits failed.'+(i===0?' Three graphs lack final results.':''):'');
+}
+document.querySelectorAll('#tabs button').forEach((b,i)=>b.onclick=()=>board(i));
+board(0);draw(mask);
+// Figure 2. Keep the illustrative prediction independent of the evidence selector.
+function asiaDiagram(id,t,b){
+ const [a,bLabel,c]=example.labels||example.nodes;
+ const edge=(x,state)=>{
+  if(!state)return '';
+  const dx=x<100?1:-1;
+  const points=[ [x+dx*16,44],[100-dx*16,84] ];
+  if(state===2)points.reverse();
+  const [[a,c],[u,v]]=points;
+  return '<path d="M'+a+' '+c+' L'+u+' '+v+'" stroke="#116d93" stroke-width="2.5" marker-end="url(#'+id+'Tip)"/>';
+ };
+ const node=(x,y,label)=>'<circle cx="'+x+'" cy="'+y+'" r="22" fill="#f6faf9" stroke="#739393"/><text x="'+x+'" y="'+(y+6)+'">'+label+'</text>';
+ const desc=[['',a+' to '+c,c+' to '+a][t],['',bLabel+' to '+c,c+' to '+bLabel][b]].filter(Boolean).join(', ')||'No edges';
+ $(id).innerHTML='<svg viewBox="0 0 200 132" role="img" aria-label="'+desc+'"><defs><marker id="'+id+'Tip" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5Z" fill="#116d93"/></marker></defs>'+edge(36,t)+edge(164,b)+node(36,25,a)+node(164,25,bLabel)+node(100,103,c)+'</svg>';
+}
+const typeKeys=['categoricalExample','mixedExample','continuousExample'];
+let example, byType=false, addObservations=true;
+function sampleGrid(ex,mask){
+ const labels=ex.labels||ex.nodes;
+ return '<div class="sampleGrid"><b>Sample</b>'+labels.map(n=>'<b>'+n+'</b>').join('')+
+   ex.rows.map((row,j)=>mask&(1<<j)?'<span>'+(j?'Intervene on '+labels[0]:'Observed')+'</span>'+
+     row.map(v=>'<span>'+v+'</span>').join(''):'').join('')+'</div>';
+}
+function compareEvidence(){
+ const ex=byType?excerpts.examples[0]:example;
+ const added=byType?(addObservations?1:2):3;
+ const fixed=byType&&$('holdOther').checked?3-added:0;
+ const source=addObservations?'observational':'interventional';
+ const other=addObservations?'interventional':'observational';
+ const budgets=['(0, 0)','(500, 0)','(0, 32)','(500, 32)'];
+ const names=['Metadata only','Observations only','Interventions only','Both sample types'];
+ $('addRows').setAttribute('aria-pressed',String(!byType));
+ $('byType').setAttribute('aria-pressed',String(byType));
+ $('dataTypes').hidden=byType;
+ $('sampleControls').hidden=!byType;
+ $('practice').hidden=byType;
+ $('obs').setAttribute('aria-pressed',String(addObservations));
+ $('int').setAttribute('aria-pressed',String(!addObservations));
+ $('holdLabel').textContent='Include '+other+' samples in both prompts';
+ $('pairQuestion').textContent=byType?'What do '+source+' samples contribute?':'What changes when we add sample rows?';
+ $('exampleTitle').textContent=byType?'Asia illustration · Add '+source+' samples':ex.title+' · Effect of sample rows';
+ $('compareRule').textContent=byType?
+  'Both prompts contain the same metadata. '+(fixed?'Both also contain the same '+other+' samples.':'Neither contains '+other+' samples.')+
+  ' Only the second includes '+(addObservations?'500 observations.':'32 interventional samples per target.'):
+  'Both prompts include the same metadata. Only the second includes observations and samples with known intervention targets.';
+ $('beforeTitle').textContent=names[fixed];
+ $('afterTitle').textContent=byType?names[fixed+added]:'Metadata + tables';
+ const shared='<div class="asiaNames">'+(ex.names||ex.nodes).map(n=>'<span>'+n+'</span>').join('')+'</div>'+
+  '<div class="sharedMeta">'+ex.meta+(fixed?sampleGrid(ex,fixed):'')+'</div>';
+ $('beforePrompt').innerHTML=shared+'<div class="absent">'+(fixed?'No '+source+' samples':'No sample rows')+'</div>';
+ $('afterPrompt').innerHTML=shared+'<div class="added">'+sampleGrid(ex,added)+'</div>';
+ const pct=x=>(100*x).toFixed(2)+'%';
+ const results=byType?excerpts.sampleStudy:ex.results;
+ const heading=byType?'Five-graph mean · Original labels · Table 3 study':ex.title+' · Full graph · Tables contain 500 observations and 32 interventional samples per target';
+ $('pairResults').innerHTML='<h3>'+heading+'</h3>'+
+  '<div class="pairGrid"><b>Model</b><b>'+$('beforeTitle').textContent+(byType?'<br>'+budgets[fixed]:'')+'</b><b>'+$('afterTitle').textContent+(byType?'<br>'+budgets[fixed+added]:'')+'</b><b>Change</b>'+
+  Object.entries(results).map(([model,scores])=>{
+   const a=scores[fixed],b=scores[byType?fixed+added:1],diff=(b-a)*100;
+   return '<strong>'+model+'</strong><span>'+pct(a)+'</span><span>'+pct(b)+'</span><strong class="'+(diff<0?'loss':'gain')+'">'+(diff>0?'+':'')+diff.toFixed(2)+' pp</strong>';
+  }).join('')+'</div>';
+ $('pairNote').textContent=(byType?
+  'Budgets give observations and interventional samples per target. Scores average directed-edge F₁ across Asia, Sachs, Child, Alarm and MAGIC-NIAB. This study used new simulated mechanisms and warned both models that familiar labels could be misleading. Each graph has three metadata-only responses and nine responses per sample budget.':
+  'Mean directed-edge F₁ over three responses per condition.')+' Changes use unrounded scores and are shown in percentage points.';
+}
+$('addRows').onclick=()=>{byType=false;compareEvidence()};
+$('byType').onclick=()=>{byType=true;compareEvidence()};
+$('obs').onclick=()=>{addObservations=true;compareEvidence()};
+$('int').onclick=()=>{addObservations=false;compareEvidence()};
+$('holdOther').onchange=compareEvidence;
+function chooseExample(i){
+ example=excerpts.examples[i];
+ typeKeys.forEach((key,j)=>$(key).setAttribute('aria-pressed',String(i===j)));
+ const {nodes}=example, labels=example.labels||nodes, names=example.names||nodes;
+ compareEvidence();
+ ['asiaT','asiaB'].forEach((key,j)=>{
+   const select=$(key), a=labels[j], b=labels[2], prev=select.selectedIndex;
+   select.setAttribute('aria-label',names[j]+' and '+names[2]);
+   select.innerHTML=['No '+a+'–'+b+' edge',a+' → '+b,b+' → '+a].map(s=>'<option>'+s+'</option>').join('');
+   select.selectedIndex=prev>=0?prev:1;
+ });
+ asiaDiagram('asiaTruth',0,1);
+
+ asiaScore();
+}
+typeKeys.forEach((key,i)=>$(key).onclick=()=>chooseExample(i));
+function asiaScore(){
+ const t=$('asiaT').selectedIndex,b=$('asiaB').selectedIndex;
+ asiaDiagram('asiaGuess',t,b);
+ const result=excerpts.scores[3*t+b];
+ $('asiaDir').textContent=(100*result.directed_f1).toFixed(1)+'%';
+ $('asiaSkel').textContent=(100*result.skeleton_f1).toFixed(1)+'%';
+ $('asiaShd').textContent=result.shd;
+ const [left,right,child]=example.labels||example.nodes;
+ const correct=right+' → '+child;
+ $('asiaExplain').textContent=(t?(t===1?left+' → '+child:child+' → '+left)+' is an extra edge. ':'')+
+ ['The prediction misses '+correct+'.',correct+' is correct.',child+' → '+right+' connects the right pair. Only skeleton F₁ credits the reversed edge.'][b]+
+ (result.shd?' SHD counts the edits needed to match the model.':' The graphs match exactly.');
+}
+$('asiaT').onchange=$('asiaB').onchange=asiaScore;
+$('asiaReset').onclick=()=>{$('asiaT').selectedIndex=$('asiaB').selectedIndex=1;asiaScore()};
+chooseExample(1);
+$('asiaReset').onclick();
+// The three previews use the same scores as Figures 1 and 2.
+function previewBars(id,items){
+ const box=$(id);box.replaceChildren();
+ for(const [name,value,kind] of items){
+  const row=element('div',box,'previewRow '+kind);
+  element('span',row,'',name);
+  element('strong',row,'',(value*100).toFixed(1)+'%');
+  const track=element('div',row);
+  element('i',track).style.width=value*100+'%';
+ }
+}
+function selectPreview(keys,n){
+ keys.forEach((key,i)=>$(key).setAttribute('aria-pressed',String(i===n)));
+}
+let previewSize=0;
+function showSize(j){
+ previewSize=j;
+ selectPreview(['size0','size1','size2'],j);
+ const ranked=figure.rows.map(row=>({name:row.name,llm:row.llm,score:row.groups[j][0],count:row.groups[j][1]}))
+  .sort((a,b)=>(b.score??-1)-(a.score??-1));
+ const complete=ranked.filter(r=>r.count===sizes[j]);
+ const partial=ranked.filter(r=>r.count<sizes[j]);
+ $('sizeCaption').textContent=sizes[j]+' graphs · '+bins[j]+' variables';
+ previewBars('sizeBars',complete.map(r=>[r.name,r.score,(r.llm?'astra':'baseline')+(r.score===complete[0].score?' winner':'')]));
+ $('moreTitle').textContent='Partial coverage ('+partial.length+' methods)';
+ const box=$('otherScores');box.replaceChildren();
+ for(const r of partial){
+  const line=element('div',box);
+  element('span',line,'',r.name);
+  element('span',line,'',r.count+'/'+sizes[j]);
+  element('span',line,'',r.score===null?'CTX':(100*r.score).toFixed(1)+'%');
+ }
+ element('p',box,'','Means cover only the graphs processed.'+(partial.some(r=>r.score===null)?' CTX means no prompt fit the context window.':''));
+}
+[0,1,2].forEach(j=>$('size'+j).onclick=()=>showSize(j));
+$('sizeLink').onclick=()=>{currentSize=previewSize;chosenScore=0;drawFigure(false)};
+function showEvidence(model){
+ selectPreview(['evidenceAstra','evidenceLuna'],model==='GPT-6-Astra'?0:1);
+ const scores=excerpts.sampleStudy[model],base=scores[0],box=$('dataBars');
+ box.replaceChildren();
+ box.style.setProperty('--base',100*base+'%');
+ const header=element('div',box,'sampleGain');
+ for(const title of ['Evidence','F₁','Δ (pp)'])element('span',header,'',title);
+ const labels=['Metadata only','+ Observations','+ Interventions','+ Both'];
+ scores.forEach((score,i)=>{
+  const delta=(score-base)*100;
+  const row=element('div',box,'sampleGain'+(delta<0?' decline':''));
+  element('span',row,'',labels[i]);
+  element('span',row,'',(score*100).toFixed(2)+'%');
+  element('strong',row,'',i?(delta<0?'−':'+')+Math.abs(delta).toFixed(2):'—');
+  const track=element('div',row,'gainTrack');
+  track.setAttribute('aria-hidden','true');
+  const shared=100*Math.min(base,score)+'%';
+  element('i',track).style.width=shared;
+  const change=element('i',track,'change');
+  change.style.left=shared;
+  change.style.width=Math.abs(delta)+'%';
+ });
+}
+$('evidenceAstra').onclick=()=>showEvidence('GPT-6-Astra');
+$('evidenceLuna').onclick=()=>showEvidence('GPT-6-Luna');
+$('evidenceLink').onclick=()=>{
+ byType=true;addObservations=true;
+ $('holdOther').checked=false;compareEvidence();
+};
+function showWorld(edited){
+ selectPreview(['world0','world1'],Number(edited));
+ const source=edited?'Tuberculosis':'Bronchitis';
+ const node=(x,y,name)=>'<rect x="'+(x-68)+'" y="'+(y-17)+'" width="136" height="34" rx="9" fill="'+(name===source?'#15645d':'#fff')+'" stroke="#a0bfb9"/><text x="'+x+'" y="'+(y+5)+'" style="fill:'+(name===source?'white':'#14343a')+'">'+name+'</text>';
+ $('worldGraph').innerHTML='<svg viewBox="0 0 300 128" role="img" aria-label="'+source+' causes Dyspnea in this simulation"><defs><marker id="storyArrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#15645d"/></marker></defs><path d="'+(edited?'M73 42L133 87':'M227 42L167 87')+'" stroke="#15645d" stroke-width="2.6" marker-end="url(#storyArrow)"/>'+node(73,24,'Tuberculosis')+node(227,24,'Bronchitis')+node(150,105,'Dyspnea')+'</svg>';
+ $('worldCaption').textContent=edited?'Tuberculosis replaces Bronchitis as a parent of Dyspnea. The model must find the new edge and drop the old one.':'In the original graph, Bronchitis causes Dyspnea. Select Edited to see which relationship changes in the simulation.';
+ $('worldLink').href=edited?'#rq4-edited':'#rq4';
+}
+$('world0').onclick=()=>showWorld(false);
+$('world1').onclick=()=>showWorld(true);
+showSize(0);showEvidence('GPT-6-Astra');showWorld(false);
+</script></body></html>

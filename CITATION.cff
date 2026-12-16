@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "Please cite the CausalMix manuscript and record the release revision used."
+type: software
+title: "CausalMix"
+version: "1.0.0rc10"
+authors:
+  - family-names: Chen
+    given-names: Yuen
+  - family-names: Sundaram
+    given-names: Hari
+  - family-names: Zhao
+    given-names: Han
+preferred-citation:
+  type: unpublished
+  title: "CausalMix: Benchmarking Hybrid Causal Discovery with Language Models"
+  authors:
+    - family-names: Chen
+      given-names: Yuen
+    - family-names: Sundaram
+      given-names: Hari
+    - family-names: Zhao
+      given-names: Han
+  year: 2026
+  notes: "Manuscript"
