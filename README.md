@@ -2,7 +2,7 @@
 
 [![Tests](https://github.com/chenyuen0103/causalmix-benchmark/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/chenyuen0103/causalmix-benchmark/actions/workflows/tests.yml) [![Release](https://img.shields.io/github/v/release/chenyuen0103/causalmix-benchmark)](https://github.com/chenyuen0103/causalmix-benchmark/releases/latest)
 
-[Paper website](https://chenyuen0103.github.io/causalmix/) · [Paper PDF](https://chenyuen0103.github.io/causalmix/causalmix.pdf)
+[Paper website](https://chenyuen0103.github.io/causalmix/)
 
 [Dataset on Hugging Face (access required)](https://huggingface.co/datasets/chenyuen0103/causalmixv1) · [Tutorial](TUTORIAL.md) · [Citation](CITATION.cff)
 
