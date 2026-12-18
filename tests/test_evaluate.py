@@ -1,10 +1,13 @@
+from contextlib import redirect_stdout
+from io import StringIO
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 from causalmix import CausalMix, Suite, report
-from causalmix.evaluate import edit_metrics, evaluate, read_jsonl
+from causalmix.evaluate import edit_metrics, evaluate, main, read_jsonl
 
 
 NODES = ['x', 'y', 'z']
@@ -81,6 +84,14 @@ class Evaluation(unittest.TestCase):
         self.assertEqual(scores['shd'], 1)
         self.assertEqual(scores['introduced_recall'], .5)
         self.assertEqual(scores['acyclic'], 1)
+
+    def test_cli_options_before_prediction_file(self):
+        predictions = self.suite.root / 'predictions.jsonl'
+        predictions.write_text(''.join(json.dumps(row) + '\n' for row in self.rows))
+        argv = ['evaluate', str(self.suite.root), '--regime', 'combined', str(predictions)]
+        with patch('sys.argv', argv), redirect_stdout(StringIO()) as output:
+            main()
+        self.assertEqual(json.loads(output.getvalue()), evaluate(self.cases, self.rows))
 
     def test_validation(self):
         first, second = self.rows

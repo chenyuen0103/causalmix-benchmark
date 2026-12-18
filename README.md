@@ -1,8 +1,12 @@
 # CausalMix
 
+[![Tests](https://github.com/chenyuen0103/causalmix-benchmark/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/chenyuen0103/causalmix-benchmark/actions/workflows/tests.yml) [![Release](https://img.shields.io/github/v/release/chenyuen0103/causalmix-benchmark)](https://github.com/chenyuen0103/causalmix-benchmark/releases/latest)
+
+[Paper website](https://chenyuen0103.github.io/causalmix/) · [Paper PDF](https://chenyuen0103.github.io/causalmix/causalmix.pdf)
+
 [Dataset on Hugging Face (access required)](https://huggingface.co/datasets/chenyuen0103/causalmixv1) · [Tutorial](TUTORIAL.md) · [Citation](CITATION.cff)
 
-[Interactive demo and leaderboard](https://huggingface.co/spaces/chenyuen0103/causalmix) · [Submit a result](SUBMISSIONS.md) · [Data guide](DATASET.md)
+[Interactive demo and reference results](https://huggingface.co/spaces/chenyuen0103/causalmix) · [Report your results](REPORTING.md) · [Data guide](DATASET.md)
 
 Simulation and evaluation tools for **CausalMix: Benchmarking Hybrid Causal Discovery with Language Models** by Yuen Chen, Hari Sundaram and Han Zhao.
 
@@ -13,14 +17,33 @@ Original software uses [MIT](LICENSE). Original documentation uses [CC BY 4.0](L
 The primary score is **mean directed F1 across 31 original graphs** at
 (500, 32) with raw tables. A prompt exceeding the context window scores
 zero. Report the number of graphs processed alongside the score.
-See [submission instructions](SUBMISSIONS.md) for the full track.
+See [reporting guide](REPORTING.md) for the full track.
 
-## Start with Lite
+The paper also reports results with model-specific sample budgets. The fixed-budget track above assigns zero to context overflows, so the two rankings can differ.
+
+## Run the offline quickstart
+
+From the code checkout with Python 3.10 or newer:
+
+```bash
+python -m pip install .
+python examples/quickstart.py
+```
+
+The quickstart simulates a three-variable graph before and after an edge
+change, fits HC-BIC using observational and interventional samples, and
+scores the two predictions through the JSONL evaluator. It prints the
+predicted edges and directed F1 for each graph. It runs on CPU with no
+dataset download or account. Replace `predict(packet)` to try your estimator
+on the same samples. See the [graph contribution example](CONTRIBUTING.md#add-a-graph)
+for the mechanism and case index.
+
+## Evaluate on Lite
 
 [Run the interactive tutorial](TUTORIAL.md) with the standalone
 [causalmix-lite.zip](https://huggingface.co/datasets/chenyuen0103/causalmixv1/resolve/main/causalmix-lite.zip). It contains 90 of
 558 frozen cases, including both versions of five graphs. Explore the Asia
-edit offline, reproduce ten HC-BIC fits and score a JSONL submission.
+edit offline, reproduce ten HC-BIC fits and score JSONL predictions.
 See [release terms](TERMS.md) before redistribution.
 
 ## Quick start with the full dataset

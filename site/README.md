@@ -1,8 +1,9 @@
 # CausalMix interactive benchmark
 
 The paper demo follows the six questions in Section 6. The 14 views across six questions use the published aggregates from Tables 2–3, Figures 6–7, the label analysis in §6.4, the
-31-graph revision table and Figure 9. The alternative Overall view in RQ1
-uses the public leaderboard protocol. Update the published values in
+31-graph revision table and Figure 9. RQ1 opens with all seven LLMs and four
+data-only methods from the public fixed-budget comparison. The Paper tab
+shows the 21-graph Astra–GIES comparison. Update the published values in
 page.template when the manuscript changes.
 
 The opening explores model capability, evidence use and adaptation.
@@ -25,8 +26,8 @@ from the code repository. The generator reads paper/model_scores.jsonl,
 paper/results.jsonl and references/hc_bic_lite.json. It exports only aggregate
 results. The example uses an original six-variable graph, separate from the
 benchmark. All 128 edge selections are scored by the Python evaluator.
-The results page is curated. Follow [the submission guide](../SUBMISSIONS.md)
-to propose an additional result.
+The results page presents comparisons compiled by the CausalMix authors from the paper archive and classical reference runs.
+Use the [reporting guide](../REPORTING.md) to publish an independent result.
 
 The default view averages directed F1 across 31 original graphs. It assigns
 zero to context overflows. The ten graphs with reduced paper budgets exceeded
@@ -41,7 +42,7 @@ equal-graph means for HC-BIC, ENCO and TabCausal from the fixed-budget fits.
 Ranks use the displayed precision and require complete coverage. Scorable
 ENCO fits at the epoch limit count toward the mean. Diverged fits are excluded.
 The adaptation view uses only verified modified Lite references. It covers
-five pairs out of the 31 in the full adaptation submission track.
+five pairs out of the 31 in the full adaptation track.
 
 ## Interactive Figure 1
 

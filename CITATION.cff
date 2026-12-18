@@ -1,8 +1,10 @@
 cff-version: 1.2.0
 message: "Please cite the CausalMix manuscript and record the release revision used."
 type: software
+repository-code: "https://github.com/chenyuen0103/causalmix-benchmark"
+url: "https://chenyuen0103.github.io/causalmix/"
 title: "CausalMix"
-version: "1.0.0rc10"
+version: "1.0.0"
 authors:
   - family-names: Chen
     given-names: Yuen

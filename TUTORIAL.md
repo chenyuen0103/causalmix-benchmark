@@ -160,9 +160,9 @@ Keep the manifest, graph version, mechanisms and targets out of the prompt.
 The paper collects three responses per draw and averages responses within
 draw, draws within graph, then graphs equally. RQ3 uses the five frozen
 benchmark datasets. The public `adaptation` track covers 31 graph pairs with its own edits.
-Its ranking metric is introduced-edge recall on the edited graphs.
+Its primary metric is introduced-edge recall on the edited graphs.
 
-## 5. Evaluate a new model on the public leaderboard
+## 5. Evaluate a new model
 
 The primary `full` track uses original labels and raw tables at (500, 32)
 on 31 original graphs. List the case IDs first.
@@ -173,8 +173,8 @@ python -m causalmix.evaluate "$DATA" --track full > cases.jsonl
 
 Implement `fits_context(request)` using your tokenizer, chat template and
 reserved output tokens. Implement `predict(messages, schema)` with your model
-client. Return the unmodified prediction object or `None` for an unparseable
-response. The following template uses three independent responses per input.
+client. Return the unmodified prediction object, including objects with format
+errors. Return `None` if the response cannot be decoded as a JSON object. The following template uses three independent responses per input.
 
 ```python
 import json
@@ -198,15 +198,15 @@ with open("predictions.jsonl", "x") as output:
 python -m causalmix.evaluate "$DATA" predictions.jsonl --track full --replicates 3
 ```
 
-**Public ranking.** Each graph contributes equally. A full prompt that
+**Fixed-budget score.** Each graph contributes equally. A full prompt that
 exceeds context scores zero, so the denominator stays 31. Report coverage
-alongside the score. Missing or duplicate attempts invalidate a submission.
+alongside the score. Missing or duplicate attempts prevent a complete score.
 Report context-adjusted budgets separately.
 
 **Output scoring.** Invalid responses count as empty graphs. Both F₁ scores
 are zero and structural Hamming distance (SHD) equals the reference edge
 count. Lower SHD is better. The evaluator reports condition F₁ as a fraction
-and the leaderboard score as a percentage.
+and the track score as a percentage in `leaderboard.value`.
 
-See the [submission guide](SUBMISSIONS.md) for deterministic estimators,
+See the [reporting guide](REPORTING.md) for deterministic estimators,
 additional tracks and reporting requirements.

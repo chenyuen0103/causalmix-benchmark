@@ -1,4 +1,4 @@
-"""List frozen cases or score a complete JSONL submission."""
+"""List frozen cases or score a complete JSONL prediction file."""
 import argparse
 from collections import defaultdict
 import json
@@ -137,14 +137,14 @@ def read_jsonl(stream):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('dataset')
-    parser.add_argument('submission', nargs='?', help='JSONL file, omit to list case IDs')
+    parser.add_argument('predictions', nargs='?', help='JSONL file, omit to list case IDs')
     parser.add_argument('--replicates', type=int, default=1)
     parser.add_argument('--track', choices=tracks.TRACKS)
     parser.add_argument('--lite', action='store_true')
     for key in ('graph', *CONDITION):
         parser.add_argument('--' + key)
-    args = vars(parser.parse_args())
-    submission = args.pop('submission')
+    args = vars(parser.parse_intermixed_args())
+    predictions = args.pop('predictions')
     replicates = args.pop('replicates')
     try:
         suite = Suite(args.pop('dataset'))
@@ -152,11 +152,11 @@ def main():
         if track and any(v is not None and v is not False for v in args.values()):
             parser.error('--track cannot be combined with case filters')
         cases = tracks.select(suite, track) if track else suite.cases(**args)
-        if submission is None:
+        if predictions is None:
             for case in cases:
                 print(json.dumps(dict(case_id=case.id, N=case.N, M=case.M)))
         else:
-            with open(submission, encoding='utf-8') as stream:
+            with open(predictions, encoding='utf-8') as stream:
                 result = evaluate(cases, read_jsonl(stream), replicates)
             if track:
                 result['leaderboard'] = tracks.summarize(track, cases, result)

@@ -47,6 +47,7 @@ h1{max-width:990px;font-size:clamp(30px,4.2vw,46px)}
 #options button{font-size:13px;padding:8px 12px}
 #sample,#source{font-size:13px;color:#496669}
 .measure{display:grid;grid-template-columns:206px 1fr 72px;align-items:center;gap:12px;font-size:14px;margin:8px 0}
+.measureCoverage{display:block;color:#496669;font-size:12px}
 .measure b{text-align:right;font-variant-numeric:tabular-nums}
 .rail{background:#eef3f1;border-radius:4px;height:14px}
 .rail i{display:block;height:100%;background:#718c99;border-radius:4px}
@@ -246,7 +247,7 @@ header b:before{content:"";width:26px;height:26px;background:radial-gradient(cir
 }
 </style></head>
 <body><main>
-<header><b>CausalMix</b><nav><a href="#study">Experiments</a><a href="#figure1">Graph sizes</a><a href="#figure2">Evidence controls</a><a href="#results">Results</a><a href="https://huggingface.co/datasets/chenyuen0103/causalmixv1">Dataset ↗</a><a href="https://github.com/chenyuen0103/causalmix-benchmark/blob/main/TUTORIAL.md" target="_blank" rel="noopener">Tutorial ↗</a><a href="https://github.com/chenyuen0103/causalmix-benchmark/tree/main" target="_blank" rel="noopener">Code ↗</a><a href="https://github.com/chenyuen0103/causalmix-benchmark/blob/main/SUBMISSIONS.md" target="_blank" rel="noopener">Submit results ↗</a></nav></header>
+<header><b>CausalMix</b><nav><a href="#study">Experiments</a><a href="#figure1">Graph sizes</a><a href="#figure2">Evidence controls</a><a href="#results">Reference results</a><a href="https://huggingface.co/datasets/chenyuen0103/causalmixv1">Dataset ↗</a><a href="https://github.com/chenyuen0103/causalmix-benchmark/blob/main/TUTORIAL.md" target="_blank" rel="noopener">Tutorial ↗</a><a href="https://github.com/chenyuen0103/causalmix-benchmark/tree/main" target="_blank" rel="noopener">Code ↗</a><a href="https://github.com/chenyuen0103/causalmix-benchmark/blob/main/REPORTING.md" target="_blank" rel="noopener">Report results ↗</a></nav></header>
 <div class="mast"><div class="kicker">Interactive paper</div>
 <h1>CausalMix: Benchmarking Hybrid Causal Discovery with Language Models</h1>
 <div class="authors">Yuen Chen &nbsp;·&nbsp; Hari Sundaram &nbsp;·&nbsp; Han Zhao <span>University of Illinois Urbana-Champaign</span></div>
@@ -380,8 +381,8 @@ header b:before{content:"";width:26px;height:26px;background:radial-gradient(cir
 </div>
 </section>
 <section id="results"><div class="kicker">31 graph pairs / 558 evaluation cases</div>
-<h2>Results</h2>
-<p>Each graph carries equal weight. The leaderboard uses 500 observations and 32 interventional samples per target.</p>
+<h2>Reference results</h2>
+<p>The CausalMix authors compiled these results from the paper archive and classical reference runs. The 31-graph comparison weights graphs equally at 500 observations and 32 interventional samples per target, excludes reduced-budget scores, and assigns zero for documented context overflows.</p>
 <div class="board"><div class="line buttons" id="tabs" role="group" aria-label="Graph set">
 <button>Overall · 31</button><button>CausalMix-Lite · 5</button><button>Shared context · 8</button><button>Commercial context · 21</button><button>Adaptation · 5</button></div>
 <p id="desc" aria-live="polite"></p>
@@ -391,21 +392,26 @@ header b:before{content:"";width:26px;height:26px;background:radial-gradient(cir
 <section id="challenge"><div class="kicker">Open problem</div>
 <h2>When should a model trust prior knowledge, and when should it follow new evidence?</h2>
 <p>Help build foundation models that combine semantic knowledge with numerical data to reliably discover causal structure. Test your model on edited graphs with original and anonymous labels. Track which new edges your model finds, which unchanged edges it keeps, and which obsolete edges it still predicts.</p>
-<div class="line"><a href="#try-edit">Try a graph edit →</a><a href="https://github.com/chenyuen0103/causalmix-benchmark/blob/main/TUTORIAL.md">Run the tutorial ↗</a><a href="https://github.com/chenyuen0103/causalmix-benchmark/blob/main/SUBMISSIONS.md">Submit results ↗</a></div></section>
+<div class="line"><a href="#try-edit">Try a graph edit →</a><a href="https://github.com/chenyuen0103/causalmix-benchmark/blob/main/TUTORIAL.md">Run the tutorial ↗</a><a href="https://github.com/chenyuen0103/causalmix-benchmark/blob/main/REPORTING.md">Report results ↗</a></div></section>
 <footer>Yuen Chen · Hari Sundaram · Han Zhao<br>
 <a href="https://github.com/chenyuen0103/causalmix-benchmark/blob/main/TUTORIAL.md" target="_blank" rel="noopener">Evaluation tutorial</a> ·
 <a href="https://huggingface.co/datasets/chenyuen0103/causalmixv1" target="_blank" rel="noopener">Dataset (access required)</a></footer>
 </main>
 <script>
 const {toy,boards,figure,excerpts}=__PAYLOAD__, $=id=>document.getElementById(id);
-// Published means from Section 6. The 31-graph ranking uses the live board definition.
+// Published means from Section 6. The 31-graph view uses the same results as the reference table.
 const questions=[
- ['Can a frontier LLM outperform classical methods?', ['Paper · 21 graphs','Overall · 31 graphs'],
- [['GPT-6-Astra vs. GIES · Full budget · Mean directed-edge F₁', [['Astra · metadata only',59.18],['GIES',69.61],['Astra · metadata + tables',74.65,1]],
- 'With metadata alone, GPT-6-Astra trails GIES. Adding the sample tables puts it 5.04 percentage points ahead of GIES, the strongest data-only method with complete coverage. GPT-6-Astra outscores GIES on 13 graphs, trails on seven and ties on one.','Paper §6.1 · Table 2 · Original labels, 500 observations and 32 interventional samples per target.'],
- ['Fixed budget · Mean directed-edge F₁ · Context overflows score zero',
- boards[0].rows.filter(r=>['GIES','GPT-6-Astra','HC-BIC','TabCausal'].includes(r[0])).map(r=>[r[0],100*r[1],r[0]==='GPT-6-Astra']),
- 'GIES leads at the fixed budget across 31 graphs. Ten full tables exceed GPT-6-Astra’s context window. These ten zeros lower its mean to 50.57%.','Public leaderboard · Four highest-ranked methods. See Results for every model.']]],
+ ['Can a frontier LLM outperform classical methods?', ['Overall · 31 graphs','Paper · 21 graphs'],
+ [['Fixed budget · Mean directed-edge F₁ · Context overflows score zero',
+ boards[0].rows.map(([method,score,,scored,processed=scored])=>[
+  method,100*score,method==='GPT-6-Astra',
+  method==='ENCO'&&scored<boards[0].graphs.length
+   ? scored+'/'+boards[0].graphs.length+' graphs scored · unranked'
+   : processed+'/'+boards[0].graphs.length+' graphs processed']),
+ 'GPT-6-Astra leads the seven LLMs at the fixed budget. Its full prompts fit on 21 of the 31 graphs. GIES has the highest mean among methods with a score across the full suite.',
+ 'Fixed-budget reference results · Seven LLMs and four data-only methods. ENCO’s mean covers only its scored graphs.'],
+ ['GPT-6-Astra vs. GIES · Full budget · Mean directed-edge F₁', [['Astra · metadata only',59.18],['GIES',69.61],['Astra · metadata + tables',74.65,1]],
+ 'With metadata alone, GPT-6-Astra trails GIES. Adding the sample tables puts it 5.04 percentage points ahead of GIES, the strongest data-only method with complete coverage. GPT-6-Astra outscores GIES on 13 graphs, trails on seven and ties on one.','Paper §6.1 · Table 2 · Original labels, 500 observations and 32 interventional samples per target.']]],
  ['Do interventions help distinguish cause from effect?', ['Observations only','Add interventions'],
  [['GPT-6-Astra · Five simulated systems · Anonymous labels',[['Skeleton F₁',75.19],['Directed-edge F₁',36.35],['Orientation accuracy',49.13,1]],
  'With 500 observations, GPT-6-Astra finds many connected pairs. It gets the direction right about half the time on pairs it recovers under both conditions.','Paper §6.2 · Table 3b · Skeleton F₁ ignores edge direction.'],
@@ -448,10 +454,15 @@ function study(q,k=0){
  $('exercise').hidden=q!==3;
  $('question').textContent=title;$('sample').textContent=sample;$('finding').textContent=finding;$('source').textContent=source;
  $('chart').replaceChildren();
- for(const [label,value,highlight] of values){
+ for(const [label,value,highlight,coverage] of values){
   const row=document.createElement('div'),name=document.createElement('span'),rail=document.createElement('span'),fill=document.createElement('i'),number=document.createElement('b');
   row.className=highlight?'measure highlight':'measure';rail.className='rail';
-  name.textContent=label;fill.style.width=(value/(q===5?8:100)*100)+'%';
+  name.textContent=label;
+  if(coverage){
+   const detail=document.createElement('small');
+   detail.className='measureCoverage';detail.textContent=coverage;name.append(detail);
+  }
+  fill.style.width=(value/(q===5?8:100)*100)+'%';
   number.textContent=q===5?'+'+value.toFixed(2)+' pp':value.toFixed(2)+'%';
   rail.append(fill);row.append(name,rail,number);$('chart').append(row);
  }
@@ -462,7 +473,7 @@ function routeStudy(){
  const match=/^rq([1-6])$/.exec(route);
  const focus=route==='try-edit'?'exercise':'study';
  if(match)study(Number(match[1])-1);
- else if(route==='rq1-overall')study(0,1);
+ else if(route==='rq1-overall')study(0);
  else if(route==='rq2-interventions')study(1,1);
  else if(route==='rq3-metadata')study(2,2);
  else if(route==='rq4-edited')study(3,1);
