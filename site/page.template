@@ -395,7 +395,7 @@ header b:before{content:"";width:26px;height:26px;background:radial-gradient(cir
 <div class="line"><a href="#try-edit">Try a graph edit →</a><a href="https://github.com/chenyuen0103/causalmix-benchmark/blob/main/TUTORIAL.md">Run the tutorial ↗</a><a href="https://github.com/chenyuen0103/causalmix-benchmark/blob/main/REPORTING.md">Report results ↗</a></div></section>
 <footer>Yuen Chen · Hari Sundaram · Han Zhao<br>
 <a href="https://github.com/chenyuen0103/causalmix-benchmark/blob/main/TUTORIAL.md" target="_blank" rel="noopener">Evaluation tutorial</a> ·
-<a href="https://huggingface.co/datasets/chenyuen0103/causalmixv1" target="_blank" rel="noopener">Dataset (access required)</a></footer>
+<a href="https://huggingface.co/datasets/chenyuen0103/causalmixv1" target="_blank" rel="noopener">Dataset</a></footer>
 </main>
 <script>
 const {toy,boards,figure,excerpts}=__PAYLOAD__, $=id=>document.getElementById(id);

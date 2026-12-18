@@ -1,8 +1,7 @@
 # Report a CausalMix result
 
 Use the [frozen dataset](https://huggingface.co/datasets/chenyuen0103/causalmixv1)
-and the [tutorial](TUTORIAL.md). Access to the dataset is required to run
-these tracks. You can explore the [interactive reference results](https://huggingface.co/spaces/chenyuen0103/causalmix)
+and the [tutorial](TUTORIAL.md). Download the public dataset to run these tracks. You can explore the [interactive reference results](https://huggingface.co/spaces/chenyuen0103/causalmix)
 without downloading any inputs.
 
 ## Choose a track
