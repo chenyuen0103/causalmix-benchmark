@@ -90,10 +90,10 @@ scorer. Use fractions for per-graph F1 and percentages for reported means.
 By default, `suite.load("asia")`, `suite.prompt("asia")` and the CLI use
 500 observational samples and 32 interventional samples per target on every
 graph, preserving source precision. Full tables can exceed model context limits.
-For exact paper inputs, use `suite.load("asia", paper=True)`,
+For the archived GPT-6 prompts, use `suite.load("asia", paper=True)`,
 `suite.prompt("asia", paper=True)` or `causalmix ../causalmixv1 prompt asia --paper`.
-The separate `paper/` directory records the actual evaluation budgets and
-displayed precision. Ten graphs used reduced budgets in the paper.
+The GPT-6 models used smaller sample budgets on ten graphs. Each open-weight
+model has its own budgets. See [the archive format](DATASET.md#evaluation).
 
 ## Generate fresh data and prompts
 
@@ -227,7 +227,31 @@ Compact variants use the selected samples. The `--paper` option applies
 to the original raw and metadata messages. Token counts use o200k_base over
 system and user text only. See the dataset card for details.
 
-## Reproduce the fixed-budget comparison
+## Reproduce the 31-graph paper results
+
+Use the [full dataset with paired scores](https://huggingface.co/datasets/chenyuen0103/causalmixv1/tree/8838730b9708278ec9b8f879d80504f05b375e86).
+The command aggregates saved results without calling a model.
+
+```bash
+causalmix ../causalmixv1 paper-results
+```
+
+| Model | Full budget (of 31) | Metadata F1 (%) | Metadata + tables F1 (%) | Gain (pp) | SHD with tables |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| GPT-6-Astra | 21 | 53.32 | 62.63 | +9.32 | 223.11 |
+| GPT-6-Luna | 21 | 28.18 | 27.27 | -0.91 | 318.46 |
+| Qwen3-Next-80B | 12 | 6.87 | 14.04 | +7.17 | 502.02 |
+| gpt-oss-120b | 8 | 9.22 | 9.93 | +0.72 | 379.37 |
+| Qwen3-4B-Thinking | 12 | 0.69 | 6.70 | +6.01 | 314.57 |
+| Skywork-OR1-32B | 8 | 4.53 | 3.97 | -0.56 | 316.13 |
+| Qwen3.8-27B | 12 | 15.38 | 3.33 | -12.05 | 311.16 |
+
+All means weight the 31 graphs equally. The paper adjusts the number of
+samples to fit each model’s context window. Gains are paired differences
+computed before rounding. The public full track instead scores overflow as
+zero. See [the protocol](REPORTING.md) when submitting new results.
+
+## Verify the 21-graph GPT-6-Astra and GIES comparison
 
 `verify` checks file hashes, all 558 indexed cases, the Lite reference scores, packet dimensions and 93 archived prediction records.
 It scores released directed edges using the recorded validity flags.

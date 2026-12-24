@@ -3,7 +3,8 @@ from pathlib import Path
 from statistics import mean
 import json
 import sys
-from causalmix import report, score
+from causalmix import Suite, report, score
+from causalmix.paper import LABELS, full_budget, read_archive
 from causalmix.evaluate import edit_metrics
 
 HERE = Path(__file__).resolve().parent
@@ -83,30 +84,29 @@ def excerpt_scores():
             yield result
 
 
-def results(root):
-    rows = list(map(json.loads, (root/'paper/model_scores.jsonl').read_text().splitlines()))
-    methods = sorted({r['model'] for r in rows})
-    full = {m:{r['graph']:r for r in rows if r['model']==m and r['status']=='complete'
-               and (r['N'], r['M'])==(500,32)} for m in methods}
+def fill_model_scores(figure, suite, archive):
+    """Paper means use all scores. Fixed means assign zero to budget reductions."""
+    graph_ids = {g['label']: key for key, g in suite.graphs.items()}
+    by_name = {r['name']: r for r in figure['rows'] if r['llm']}
+    for model, records in archive.items():
+        groups = []
+        for group in range(3):
+            rows = [records[graph_ids[g['name']]] for g in figure['graphs'] if g['group'] == group]
+            full = [r for r in rows if full_budget(r)]
+            groups.append([mean(r['directed_f1'] for r in rows), len(rows),
+                           sum(r['directed_f1'] for r in full) / len(rows), len(full)])
+        by_name[LABELS[model]]['groups'] = groups
+
+
+def results(root, archive):
+    methods = sorted(archive)
+    full = {m: {g: r for g, r in archive[m].items() if full_budget(r)} for m in methods}
     gies = {r['graph']:r['gies'] for r in map(json.loads,(root/'paper/results.jsonl').read_text().splitlines())
             if r['gies'] is not None}
     summaries = json.loads((HERE/'baselines.json').read_text())
     refs = json.loads((root/'references/hc_bic_lite.json').read_text())['conditions']
-    overall = summaries['overall']
-    graphs = set(overall['graphs'])
-    if len(graphs)!=31 or len(rows)!=31*7:
-        raise ValueError('Expected 31 graphs per LLM')
-    # The ten reduced inputs in the archive replaced raw prompts over the context limit.
-    limited = graphs - set(summaries['full']['graphs'])
-    for m in methods:
-        archive = {r['graph']: r for r in rows if r['model']==m}
-        if set(archive)!=graphs:
-            raise ValueError('Missing graph for '+m)
-        for g, r in archive.items():
-            if r['status'] not in ('complete','CTX') or ((r['N'],r['M'])!=(500,32)) != (g in limited):
-                raise ValueError('Unexpected status or budget for '+g)
-            if g in limited and r['status']=='complete' and m not in ('gpt-6-astra','gpt-6-luna'):
-                raise ValueError('Unverified context limit')
+    if set(summaries['overall']['graphs']) != set(archive['gpt-6-astra']):
+        raise ValueError('Baseline graph set differs from the paper archive')
     boards = []
     for key, size in [('overall',31), ('lite',5), ('shared',8), ('full',21)]:
         cohort = ['gpt-6-astra','gpt-6-luna'] if key=='full' else methods
@@ -143,8 +143,11 @@ def results(root):
 
 
 if __name__=='__main__':
-    boards = results(Path(sys.argv[1]))
+    suite = Suite(Path(sys.argv[1]))
+    archive = read_archive(suite)
+    boards = results(suite.root, archive)
     figure = json.loads((HERE/'figure1.json').read_text())
+    fill_model_scores(figure, suite, archive)
     sizes = [sum(g['group']==i for g in figure['graphs']) for i in range(3)]
     if sizes != [7,13,11] or len(figure['rows']) != 11:
         raise ValueError('Unexpected Figure 1 inventory')

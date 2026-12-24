@@ -137,17 +137,20 @@ full tables. Even compressed inputs can exceed a model's context window.
 ## Evaluation
 
 Use the companion CausalMix package to construct prompts, fit HC-BIC and score
-predictions. The paper used (500, 32) on 21 graphs and reduced budgets on
-ten graphs to accommodate context limits. Some prompt values were rounded.
-Use `paper/` to reproduce those experiments. Scores there apply only to
-the archived inputs, including the stated budgets for each graph.
+predictions. The paper adjusts sample counts separately for each model and
+graph. The archived GPT-6 prompts in `paper/tables/` and `paper/metadata/`
+use the displayed precision. The GPT-6 models use (500, 32) on 21 graphs.
+The open-weight models use that budget on eight or twelve graphs each.
 
 The `references/` folder contains a ten-case HC-BIC submission and its
-scores on frozen Lite inputs. The separate `paper/model_scores.jsonl`
-lists 217 model–graph combinations from the manuscript with recorded
-budgets, precision, validity counts and directed F1. CTX denotes context
-exclusion and has a null score. Compare models on shared graphs. The
-archived paper scores use their original budgets and precision.
+scores on frozen Lite inputs. In the [paired paper archive](https://huggingface.co/datasets/chenyuen0103/causalmixv1/tree/8838730b9708278ec9b8f879d80504f05b375e86),
+`paper/model_scores.jsonl` contains 217 records (seven models × 31 graphs).
+Each lists the table budget (`N`, `M`), precision, and three-response means.
+`metadata_directed_f1` and `directed_f1` are fractions with invalid outputs
+scored as zero. `metadata_valid` and `valid` count valid responses. `shd`
+is the mean structural Hamming distance with tables. Run `paper-results`
+to aggregate these fields. Older archives with missing scores marked CTX
+need to be refreshed before running that command or rebuilding the site.
 
 Anonymous controls preserve column order, types and cardinalities.
 Seven Gaussian or mixed systems retain observational summary statistics

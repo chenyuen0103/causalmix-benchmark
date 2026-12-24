@@ -3,7 +3,7 @@ message: "Please cite the CausalMix manuscript and record the release revision u
 type: software
 repository-code: "https://github.com/chenyuen0103/causalmix-benchmark"
 title: "CausalMix"
-version: "1.0.0"
+version: "1.0.1"
 authors:
   - family-names: Chen
     given-names: Yuen

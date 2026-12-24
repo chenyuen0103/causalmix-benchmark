@@ -11,6 +11,7 @@ def main():
     parser.add_argument('dataset', type=Path)
     commands = parser.add_subparsers(dest='action', required=True)
     commands.add_parser('verify')
+    commands.add_parser('paper-results', help='Summarize 31-graph paired scores at model-specific budgets')
     sim = commands.add_parser('simulate')
     sim.add_argument('output', type=Path)
     for name in ['prompt','sample','score','bic']:
@@ -42,6 +43,13 @@ def main():
         if args.action=='bic' and arm=='metadata':
             parser.error('HC-BIC requires at least one numerical sample')
     suite = CausalMix(args.dataset, simulate=fresh)
+    if args.action == 'paper-results':
+        from .paper import read_archive, summarize
+        try:
+            print(json.dumps(summarize(read_archive(suite)), indent=2))
+        except ValueError as exc:
+            parser.error(str(exc))
+        return
     if args.action=='verify':
         result = suite.verify()
     elif args.action=='simulate':

@@ -1,6 +1,6 @@
 # CausalMix interactive benchmark
 
-The paper demo follows the six questions in Section 6. The 14 views across six questions use the published aggregates from Tables 2–3, Figures 6–7, the label analysis in §6.4, the
+The paper demo follows the six questions in Section 6. The 14 views across six questions use the published aggregates from Tables 2–3, Figures 6–7, the label analysis in §6.3, the
 31-graph revision table and Figure 9. RQ1 opens with all seven LLMs and four
 data-only methods from the public fixed-budget comparison. The Paper tab
 shows the 21-graph Astra–GIES comparison. Update the published values in
@@ -30,8 +30,9 @@ The results page presents comparisons compiled by the CausalMix authors from the
 Use the [reporting guide](../REPORTING.md) to publish an independent result.
 
 The default view averages directed F1 across 31 original graphs. It assigns
-zero to context overflows. The ten graphs with reduced paper budgets exceeded
-the full raw prompt limit. Only full-budget responses enter the numerator.
+zero to context overflows. Use the [paired archive](https://huggingface.co/datasets/chenyuen0103/causalmixv1/tree/8838730b9708278ec9b8f879d80504f05b375e86).
+The builder computes both views from each model’s actual sample counts.
+The paper view uses the adjusted scores on all 31 graphs. Only full-budget responses enter the numerator.
 Validity uses generated responses only. The overall GIES aggregate uses
 multinomial scores for 15 graphs and Gaussian scores elsewhere, following the
 paper's size comparison. Lite compares five original graphs. Shared context and

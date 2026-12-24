@@ -122,14 +122,26 @@ causalmix "$DATA" prompt asia --paper > asia-paper.json
 causalmix "$DATA" simulate ./paired
 ```
 
-**Fixed-budget comparison (RQ1).** Verification checks the archived
+**Model-specific budgets (RQ1 and RQ2).** With the [updated full archive](https://huggingface.co/datasets/chenyuen0103/causalmixv1/tree/8838730b9708278ec9b8f879d80504f05b375e86), run
+
+```bash
+causalmix "$DATA" paper-results > paper-results.json
+```
+
+Each model has 31 paired scores. For GPT-6-Astra, adding tables raises mean
+directed F1 from 53.32% to 62.63%, a gain of 9.32 percentage points before
+rounding. The output also reports SHD with tables and validity counts out
+of 93 responses per condition. This command aggregates reported scores
+without new inference. Use the fixed-budget track to rank new submissions.
+
+**Shared full budget (RQ1).** Verification checks the archived
 predictions and reproduces the 21-graph means at (500, 32). GPT-6-Astra
 scores 59.18% with metadata alone and 74.65% with metadata+tables.
 GIES scores 69.61%. The verifier reads stored metadata-only and GIES
 scores and rescores archived table predictions. It makes no model calls.
-The paper reduces budgets on ten other graphs and reports context
-overflows separately. Its seven-model comparison uses eight graphs that
-fit every model at the full budget.
+The GPT-6 models use reduced budgets on ten graphs. Eight graphs fit
+every model at the full budget, allowing a separate comparison with
+identical sample counts.
 
 **Interventions and edited graphs (RQ2 and RQ4).** The simulator generates
 three causal models per topology for Asia, Sachs, Child, Alarm and MAGIC-NIAB.

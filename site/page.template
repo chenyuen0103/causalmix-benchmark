@@ -304,7 +304,7 @@ header b:before{content:"";width:26px;height:26px;background:radial-gradient(cir
 </section>
 <details id="explain"><summary>How to read the experiments</summary>
 <p>Directed-edge F₁ rewards finding the right connections with the right directions. Each graph receives equal weight. At the full budget, every graph has 500 observational samples and 32 interventional samples per target. Invalid outputs score zero.</p>
-<p>The five-graph studies use Asia, Sachs, Child, Alarm and MAGIC-NIAB. RQ3 uses the frozen benchmark samples. RQ2 and RQ4 use three simulated causal models per topology and warn that familiar names may be misleading. The paper reports context overflows separately. The Overall ranking below assigns them zero.</p></details>
+<p>The five-graph studies use Asia, Sachs, Child, Alarm and MAGIC-NIAB. RQ3 uses the frozen benchmark samples. RQ2 and RQ4 use three simulated causal models per topology and warn that familiar names may be misleading. The paper reduces sample counts to fit each model’s context window. The Overall ranking below assigns them zero.</p></details>
 <section id="exercise" hidden>
 <div class="kicker">RQ4 · Hands-on example</div>
 <h2>Can a high score hide a missed discovery?</h2>
@@ -543,7 +543,7 @@ function inspectGraph(g){
  if($('networkExplorer').open)showNetwork(g);
  graphKeys.forEach(([graph,key])=>key.setAttribute('aria-pressed',graph===g));
  const [n,m]=fixed?[500,32]:g.budget;
- $('graphInfo').textContent=g.name+' · '+g.family+' · '+g.nodes.toLocaleString('en-US')+' variables · '+g.edges.toLocaleString('en-US')+' edges · LLM budget of '+n+' observations and '+m+' interventional samples per target.';
+ $('graphInfo').textContent=g.name+' · '+g.family+' · '+g.nodes.toLocaleString('en-US')+' variables · '+g.edges.toLocaleString('en-US')+' edges · GPT-6 budget of '+n+' observations and '+m+' interventional samples per target.';
 }
 for(const family of ['Categorical','Mixed','Continuous']){
  const members=figure.graphs.filter(g=>g.family===family);
@@ -582,7 +582,7 @@ bins.forEach((_,j)=>{
 function drawFigure(mode){
  fixed=mode;
  $('paperMode').setAttribute('aria-pressed',!mode);$('fixedMode').setAttribute('aria-pressed',mode);
- $('protocol').textContent=mode?'Every method gets 500 observations and 32 interventional samples per target. Context overflows score zero.':'LLMs receive fewer samples on ten large graphs. Their means exclude prompts that exceed context limits. Data-only methods use 500 observations and 32 interventional samples per target.';
+ $('protocol').textContent=mode?'Every method gets 500 observations and 32 interventional samples per target. Context overflows score zero.':'Each LLM uses a sample budget that fits its context window on each of 31 graphs. Data-only methods use 500 observations and 32 interventional samples per target.';
  groupHeads.forEach((h,j)=>{
   const best=rankedGroup(j)[0];
   h.replaceChildren();h.setAttribute('aria-pressed',String(j===currentSize));
@@ -603,7 +603,7 @@ function drawFigure(mode){
   const win=covered===sizes[j]&&score===rows[0].score;
   if(!partial&&covered<sizes[j]){
    partial=true;
-   const note=fixed?'LLM overflows score zero.':rows.some(r=>r.score===null)?'CTX means no prompt fit.':'LLM means exclude context overflows.';
+   const note=fixed?'LLM overflows score zero.':'';
    const enco=rows.some(r=>!r.row.llm&&r.covered<sizes[j])?' Missing ENCO fits are excluded.':'';
    element('div',plot,'partial','Partial coverage · '+note+enco);
   }
