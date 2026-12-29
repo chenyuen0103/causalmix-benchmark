@@ -1,14 +1,15 @@
-# CausalMix
+# CausalMix: Benchmarking Hybrid Causal Discovery with Language Models
+
+[Yuen Chen](https://chenyuen0103.github.io/) · [Hari Sundaram](https://sundaram.cs.illinois.edu/) · [Han Zhao](https://hanzhaoml.github.io/)<br>
+Siebel School of Computing and Data Science, University of Illinois Urbana-Champaign
+
+**[Project Page](https://chenyuen0103.github.io/causalmix/)** · **[Dataset](https://huggingface.co/datasets/chenyuen0103/causalmixv1)** · **[Interactive Playground](https://huggingface.co/spaces/chenyuen0103/causalmix)** · **[Tutorial](TUTORIAL.md)** · **[Citation](CITATION.cff)**
 
 [![Tests](https://github.com/chenyuen0103/causalmix-benchmark/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/chenyuen0103/causalmix-benchmark/actions/workflows/tests.yml) [![Release](https://img.shields.io/github/v/release/chenyuen0103/causalmix-benchmark)](https://github.com/chenyuen0103/causalmix-benchmark/releases/latest)
 
-[Dataset on Hugging Face](https://huggingface.co/datasets/chenyuen0103/causalmixv1) · [Tutorial](TUTORIAL.md) · [Citation](CITATION.cff)
+Use CausalMix to compare causal graph predictions with and without sample rows, fit an intervention-aware HC-BIC baseline, or test whether predictions follow edits to the data-generating graph. The offline quickstart runs without model credentials.
 
-[Interactive demo and reference results](https://huggingface.co/spaces/chenyuen0103/causalmix) · [Report your results](REPORTING.md) · [Data guide](DATASET.md)
-
-Simulation and evaluation tools for **CausalMix: Benchmarking Hybrid Causal Discovery with Language Models** by Yuen Chen, Hari Sundaram and Han Zhao.
-
-Use CausalMix to compare causal graph predictions with and without sample rows, fit an intervention-aware HC-BIC baseline, or test whether predictions follow edits to the data-generating graph. Everything below runs locally without model credentials.
+[Data guide](DATASET.md) · [Report your results](REPORTING.md)
 
 Original software uses [MIT](LICENSE). Original documentation uses [CC BY 4.0](LICENSE-DOCS). See [third-party notices](THIRD_PARTY.md) and [how to contribute](CONTRIBUTING.md).
 
