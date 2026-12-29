@@ -142,7 +142,7 @@ graph. The archived GPT-6 prompts in `paper/tables/` and `paper/metadata/`
 use the displayed precision. The GPT-6 models use (500, 32) on 21 graphs.
 The open-weight models use that budget on eight or twelve graphs each.
 
-The `references/` folder contains a ten-case HC-BIC submission and its
+The `references/` folder contains ten HC-BIC predictions and their
 scores on frozen Lite inputs. In the [paired paper archive](https://huggingface.co/datasets/chenyuen0103/causalmixv1/tree/8838730b9708278ec9b8f879d80504f05b375e86),
 `paper/model_scores.jsonl` contains 217 records (seven models × 31 graphs).
 Each lists the table budget (`N`, `M`), precision, and three-response means.

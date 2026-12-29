@@ -27,7 +27,7 @@ paper/results.jsonl and references/hc_bic_lite.json. It exports only aggregate
 results. The example uses an original six-variable graph, separate from the
 benchmark. All 128 edge selections are scored by the Python evaluator.
 The results page presents comparisons compiled by the CausalMix authors from the paper archive and classical reference runs.
-Use the [reporting guide](../REPORTING.md) to publish an independent result.
+See the [Evaluation Guide](../REPORTING.md) to design your own comparisons.
 
 The default view averages directed F1 across 31 original graphs. It assigns
 zero to context overflows. Use the [paired archive](https://huggingface.co/datasets/chenyuen0103/causalmixv1/tree/8838730b9708278ec9b8f879d80504f05b375e86).

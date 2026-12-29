@@ -1,100 +1,85 @@
-# Report a CausalMix result
+# Evaluation Guide
 
-Use the [frozen dataset](https://huggingface.co/datasets/chenyuen0103/causalmixv1)
-and the [tutorial](TUTORIAL.md). Download the public dataset to run these tracks. You can explore the [interactive reference results](https://huggingface.co/spaces/chenyuen0103/causalmix)
-without downloading any inputs.
+Use CausalMix to test your own hypothesis, reproduce the paper, or compare methods on identical inputs. You can run everything locally and keep your results private. No submission is required.
 
-## Choose a track
+| Goal | Where to start |
+|---|---|
+| Vary the evidence, labels, encoding, or sample size | [Design an experiment](#design-an-experiment) |
+| Reproduce the seven models’ reported scores | [Paper reference](#paper-reference) |
+| Compare methods at a common sample budget | [Fixed-budget reference](#fixed-budget-reference) |
 
-Every named track below uses 500 observations and 32 interventions per variable.
-The commands select the cases within the indicated Hub configuration.
-The primary track is `full`. It averages directed F1 over 31 original graphs
-with original labels and raw tables. Keep the input budget fixed. A prompt
-exceeding the available context scores zero. Report graphs processed out of 31
-and valid outputs among generated responses separately.
+Install the package with `python -m pip install .` from the repository root. The examples assume the [full dataset](https://huggingface.co/datasets/chenyuen0103/causalmixv1) is in `../causalmixv1`. For a smaller download, start with the [Lite tutorial](TUTORIAL.md).
 
-| Task ID | Cases | Inputs | Score (%) |
+## Design an experiment
+
+To test whether interventions help when labels are anonymous, keep the same 100 observations and add eight interventional samples per target.
+
+```python
+from causalmix import CausalMix
+
+suite = CausalMix.from_pretrained("../causalmixv1")
+obs = suite.prompt("asia", labels="anonymous", N=100, M=0)
+both = suite.prompt("asia", labels="anonymous", N=100, M=8)
+packed = suite.prompt("asia", labels="anonymous", N=100, M=8, encoding="packed")
+```
+
+Compare `obs` with `both` to study interventions. Compare `both` with `packed` to study encoding while keeping the samples fixed. Frozen inputs support 0–500 observations (`N`) and 0–32 interventional samples per target (`M`). Setting both to zero gives metadata alone. Use `arm="names"` for names alone.
+
+For new samples or larger budgets, draw from the simulator with a seed.
+
+```python
+sim = CausalMix.from_simulator("../causalmixv1")
+fresh = sim.prompt("asia", N=1000, M=64, seed=42)
+pair = sim.sample_pair("asia", N=500, M=32, seed=42)
+```
+
+The pair contains samples from the original and edited graphs. See the [tutorial](TUTORIAL.md) for scoring changes to individual edges.
+
+For an LLM, send only the request’s messages and response schema in a fresh conversation. Keep reference graphs, label mappings and file paths out of the prompt. Score each decoded prediction with the matching graph, labels and world, for example `suite.evaluate("asia", prediction, labels="anonymous", world="original")`. Use `None` for an unparseable response.
+
+## Paper reference
+
+The paper starts with 500 observations and 32 interventional samples per target. When the full prompt exceeds a model’s context window, the evaluation reduces the sample counts for that model and graph, reserving space for the answer.
+
+To reproduce the 31-graph means for seven LLMs, use the [paired results archive](https://huggingface.co/datasets/chenyuen0103/causalmixv1/tree/8838730b9708278ec9b8f879d80504f05b375e86). This requires the current benchmark code and the updated `paper/model_scores.jsonl` with paired metadata and table scores. Older snapshots may lack these pairs.
+
+```bash
+causalmix ../causalmixv1 paper-results
+```
+
+This command aggregates saved scores without running inference. For a new model, measure the complete prompt with its tokenizer and chat template, choose sample counts that fit, and record the actual `(N, M)` for each graph. Use the custom prompt and scoring methods above. The [paper results](https://github.com/chenyuen0103/causalmix-benchmark#reproduce-the-31-graph-paper-results) give the reference means.
+
+## Fixed-budget reference
+
+For a comparison at identical sample counts, the following presets use 500 observations and 32 interventional samples per target. The `full` preset averages directed-edge F₁ over 31 graphs and counts context overflow as zero. This measures performance under a fixed input requirement. Keep these scores separate from runs that reduce the sample budget.
+
+| Preset | Cases | Inputs | Metric |
 |---|---:|---|---|
-| lite | 5 | Original raw tables from Lite | Directed F1 |
-| full | 31 | Original raw tables | Directed F1 |
-| anonymous | 31 | Anonymous raw tables | Directed F1 |
-| adaptation | 62 | Original and modified graphs, original labels | Introduced-edge recall on modified graphs |
-| packed | 31 | Packed rows | Directed F1 |
-| histogram | 31 | Compact histograms | Directed F1 |
-| dictionary | 31 | Block dictionaries | Directed F1 |
+| `lite` | 5 | Original raw tables from Lite | Directed-edge F₁ |
+| `full` | 31 | Original raw tables | Directed-edge F₁ |
+| `anonymous` | 31 | Anonymous raw tables | Directed-edge F₁ |
+| `adaptation` | 62 | Original and edited graphs with original labels | New-edge recall on edited graphs |
+| `packed` | 31 | Packed rows | Directed-edge F₁ |
+| `histogram` | 31 | Compact histograms | Directed-edge F₁ |
+| `dictionary` | 31 | Block dictionaries | Directed-edge F₁ |
 
-Lite contains 90 cases. The five-case Lite track isolates one condition.
-For efficiency comparisons report input and output tokens, tokenizer, cost
-and runtime on identical graph sets alongside each encoding's score.
-Report adaptation with obsolete-edge retention, unchanged recall, spurious
-edge count, validity and directed F1. Predicting every possible edge would
-maximize recall while producing an unusable graph.
-
-## Generate and score predictions
+The Lite dataset contains 90 cases. Its preset selects one condition on five graphs. For adaptation, pair original and edited predictions by graph and replicate. Interpret new-edge recall alongside obsolete-edge retention, unchanged-edge recall and spurious edges. Predicting every edge would maximize recall.
 
 ```bash
 DATA=../causalmixv1
 python -m causalmix.evaluate "$DATA" --track full > cases.jsonl
-# Run your method on the listed IDs using the tutorial's prediction format.
+# Generate predictions.jsonl using the model example in TUTORIAL.md.
 python -m causalmix.evaluate "$DATA" predictions.jsonl --track full --replicates 3 > results.json
 ```
 
-In Python, use `from causalmix.tracks import select` and iterate over
-`select(suite, "full")` as shown in the tutorial.
-Produce one JSON object per case and replicate with `case_id`, `replicate`
-(1-based) and `prediction`. Send only the prompt messages and response schema
-to the model. For adaptation, use independent conversations and pair runs by
-graph and replicate. Keep targets, file paths, mappings, edits and other
-predictions out of inputs. Disclose any tools or external data.
+Each JSON line contains `case_id`, a 1-based `replicate`, and `prediction`. The example uses three responses per input. For a deterministic estimator, one run with `--replicates 1` suffices.
 
-Use three independent responses for stochastic systems or one run for a
-deterministic estimator. A captured malformed response scores zero F1.
-Use JSON null for an unparseable response. If the complete prompt plus
-reserved output exceeds context, record `"status": "CTX", "prediction": null`
-with the case ID and each scheduled replicate. Report the tokenizer, prompt
-length and reserved output for each overflow. Do not substitute fewer samples.
-The evaluator counts these cases separately from invalid outputs. Record missing attempts separately.
-The evaluator reports a track score only when every scheduled attempt has
-a prediction, a recorded invalid response, or an explicit CTX status. It
-rejects duplicate case and replicate pairs. Average
-replicates within graph and weight graphs equally. The evaluator's `leaderboard.value` field contains the track score in
-percent. Detailed condition scores are fractions.
+- A malformed response scores zero F₁. Use JSON `null` if decoding fails.
+- If the prompt plus reserved output exceeds context, use `"status": "CTX", "prediction": null` for every replicate of that case.
+- The evaluator checks for missing and duplicate attempts. It averages replicates within each graph and gives each graph equal weight.
 
-## Report the result in your paper, model card, or repository
+The JSON field `leaderboard.value` holds the preset score as a percentage. Condition scores are fractions. For `full`, `leaderboard.graphs_processed` excludes overflow cases. Generated responses equal `attempts` minus `context_exceeded_cases × replicates`. Subtract `invalid` from generated responses to count valid outputs. A valid output can still contain cycles. The `acyclic` metric averages over valid predictions within each graph and then across graphs with valid predictions.
 
-Use this template for the primary track.
+## Make comparisons reproducible
 
-> CausalMix-v1 `full`, dataset revision [revision], evaluator revision
-> [revision]. Original labels and raw JSON tables at 500 observations and
-> 32 interventions per target on 31 graphs. Method/model [name and pinned
-> revision], inference settings [settings], tools or starting graph
-> [details], [one deterministic run or three independent responses per
-> graph on the same frozen draw]. Directed F1 [score]%, [processed]/31
-> graphs, [CTX] graphs exceeded context, [valid]/[generated] format-valid
-> responses, acyclicity [value]. [Evaluation command and run artifacts.]
-
-Include context and output limits, reasoning or sampling settings, and the
-model or method revision actually used. Link to `results.json`, the scoring
-command, and predictions when redistribution permits. Keep method variants
-that use other prompts, fresh simulator draws, or reduced budgets under
-explicitly named protocols.
-
-### Read coverage and validity from the evaluator
-
-For the `full` track, use `leaderboard.graphs_processed` out of
-`leaderboard.graphs_total`. Processed graphs include generated invalid
-responses and exclude `context_exceeded_cases`. With the replicate count
-passed to the evaluator:
-
-- Generated responses = `attempts − context_exceeded_cases × replicates`.
-- Format-valid generated responses = generated responses − `invalid`.
-  Divide by generated responses for the validity rate. Report the rate
-  as unavailable if all prompts overflow.
-- Acyclicity is `conditions[leaderboard.condition].acyclic`. The evaluator
-  averages over format-valid responses within each graph and then weights
-  graphs with valid responses equally. Cyclic predictions can be
-  format-valid. A null acyclicity value means no valid predictions.
-
-Label archived paper scores with their actual budgets and displayed
-precision. The website's author-run fixed-budget comparison excludes
-reduced-budget scores and uses zero where overflow is documented.
+If you share results, describe the graph set, data and code revisions, labels, encoding, sample budgets, and any simulation seeds. Include the model version, inference settings, tools, context and output limits, repetitions and scoring rule. Coverage and validity help readers distinguish a missed edge from a prompt that never fit. For encoding studies, token counts and runtime on the same graphs help quantify the trade-off.

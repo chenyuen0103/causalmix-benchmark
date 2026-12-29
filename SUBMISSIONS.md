@@ -1,3 +1,3 @@
-# Reporting CausalMix results
+# Evaluating CausalMix models
 
-See [Report a CausalMix result](REPORTING.md) for evaluation commands and a reporting template.
+You can evaluate models locally without submitting results. See the [Evaluation Guide](REPORTING.md) for examples and reference configurations.

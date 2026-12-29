@@ -132,7 +132,7 @@ Each model has 31 paired scores. For GPT-6-Astra, adding tables raises mean
 directed F1 from 53.32% to 62.63%, a gain of 9.32 percentage points before
 rounding. The output also reports SHD with tables and validity counts out
 of 93 responses per condition. This command aggregates reported scores
-without new inference. Use the fixed-budget track to rank new submissions.
+without new inference. Section 5 shows how to compare new models at identical sample counts.
 
 **Shared full budget (RQ1).** Verification checks the archived
 predictions and reproduces the 21-graph means at (500, 32). GPT-6-Astra
@@ -176,7 +176,7 @@ Its primary metric is introduced-edge recall on the edited graphs.
 
 ## 5. Evaluate a new model
 
-The primary `full` track uses original labels and raw tables at (500, 32)
+The fixed-budget `full` track uses original labels and raw tables at (500, 32)
 on 31 original graphs. List the case IDs first.
 
 ```bash
@@ -220,5 +220,4 @@ are zero and structural Hamming distance (SHD) equals the reference edge
 count. Lower SHD is better. The evaluator reports condition F₁ as a fraction
 and the track score as a percentage in `leaderboard.value`.
 
-See the [reporting guide](REPORTING.md) for deterministic estimators,
-additional tracks and reporting requirements.
+See the [Evaluation Guide](REPORTING.md) for custom experiments, reference settings and reproducibility tips.

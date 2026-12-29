@@ -7,18 +7,11 @@ Siebel School of Computing and Data Science, University of Illinois Urbana-Champ
 
 [![Tests](https://github.com/chenyuen0103/causalmix-benchmark/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/chenyuen0103/causalmix-benchmark/actions/workflows/tests.yml) [![Release](https://img.shields.io/github/v/release/chenyuen0103/causalmix-benchmark)](https://github.com/chenyuen0103/causalmix-benchmark/releases/latest)
 
-Use CausalMix to compare causal graph predictions with and without sample rows, fit an intervention-aware HC-BIC baseline, or test whether predictions follow edits to the data-generating graph. The offline quickstart runs without model credentials.
+CausalMix lets you vary sample budgets, table encodings, labels and causal mechanisms. Reproduce the paper’s experiments or design your own. You can run evaluations locally without submitting results.
 
-[Data guide](DATASET.md) · [Report your results](REPORTING.md)
+[Evaluation Guide](REPORTING.md) · [Data guide](DATASET.md)
 
 Original software uses [MIT](LICENSE). Original documentation uses [CC BY 4.0](LICENSE-DOCS). See [third-party notices](THIRD_PARTY.md) and [how to contribute](CONTRIBUTING.md).
-
-The primary score is **mean directed F1 across 31 original graphs** at
-(500, 32) with raw tables. A prompt exceeding the context window scores
-zero. Report the number of graphs processed alongside the score.
-See [reporting guide](REPORTING.md) for the full track.
-
-The paper also reports results with model-specific sample budgets. The fixed-budget track above assigns zero to context overflows, so the two rankings can differ.
 
 ## Run the offline quickstart
 
@@ -250,7 +243,7 @@ causalmix ../causalmixv1 paper-results
 All means weight the 31 graphs equally. The paper adjusts the number of
 samples to fit each model’s context window. Gains are paired differences
 computed before rounding. The public full track instead scores overflow as
-zero. See [the protocol](REPORTING.md) when submitting new results.
+zero. See the [Evaluation Guide](REPORTING.md) to choose a protocol.
 
 ## Verify the 21-graph GPT-6-Astra and GIES comparison
 
