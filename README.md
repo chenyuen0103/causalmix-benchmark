@@ -3,9 +3,9 @@
 [Yuen Chen](https://chenyuen0103.github.io/) · [Hari Sundaram](https://sundaram.cs.illinois.edu/) · [Han Zhao](https://hanzhaoml.github.io/)<br>
 Siebel School of Computing and Data Science, University of Illinois Urbana-Champaign
 
-**[Project Page](https://chenyuen0103.github.io/causalmix/)** · **[Dataset](https://huggingface.co/datasets/chenyuen0103/causalmixv1)** · **[Interactive Playground](https://huggingface.co/spaces/chenyuen0103/causalmix)** · **[Tutorial](TUTORIAL.md)** · **[Citation](CITATION.cff)**
+**[Paper](https://arxiv.org/pdf/2612.47348)** · **[Project Page](https://chenyuen0103.github.io/causalmix/)** · **[Dataset](https://huggingface.co/datasets/chenyuen0103/causalmixv1)** · **[Interactive Playground](https://huggingface.co/spaces/chenyuen0103/causalmix)** · **[Tutorial](TUTORIAL.md)** · **[Citation](CITATION.cff)**
 
-[![Tests](https://github.com/chenyuen0103/causalmix-benchmark/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/chenyuen0103/causalmix-benchmark/actions/workflows/tests.yml) [![Release](https://img.shields.io/github/v/release/chenyuen0103/causalmix-benchmark)](https://github.com/chenyuen0103/causalmix-benchmark/releases/latest)
+[![arXiv](https://img.shields.io/badge/arXiv-2612.47348-b31b1b.svg)](https://arxiv.org/abs/2612.47348) [![Tests](https://github.com/chenyuen0103/causalmix-benchmark/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/chenyuen0103/causalmix-benchmark/actions/workflows/tests.yml) [![Release](https://img.shields.io/github/v/release/chenyuen0103/causalmix-benchmark)](https://github.com/chenyuen0103/causalmix-benchmark/releases/latest)
 
 CausalMix lets you vary sample budgets, table encodings, labels and causal mechanisms. Reproduce the paper’s experiments or design your own. You can run evaluations locally without submitting results.
 
@@ -294,14 +294,17 @@ upstream material. This notice does not grant a license to the dataset.
 
 ## Citation
 
-For academic use, please cite the manuscript and record the dataset and
+For academic use, please cite the paper and record the dataset and
 software revisions used in your experiment.
 
 ```bibtex
-@unpublished{chen2026causalmix,
+@misc{chen2026causalmix,
   title = {{CausalMix}: Benchmarking Hybrid Causal Discovery with Language Models},
   author = {Chen, Yuen and Sundaram, Hari and Zhao, Han},
   year = {2026},
-  note = {Manuscript}
+  eprint = {2612.47348},
+  archivePrefix = {arXiv},
+  primaryClass = {cs.AI},
+  url = {https://arxiv.org/abs/2612.47348}
 }
 ```

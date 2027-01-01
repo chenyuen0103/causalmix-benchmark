@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "Please cite the CausalMix manuscript and record the release revision used."
+message: "Please cite the CausalMix paper and record the release revision used."
 type: software
 repository-code: "https://github.com/chenyuen0103/causalmix-benchmark"
 title: "CausalMix"
@@ -12,7 +12,7 @@ authors:
   - family-names: Zhao
     given-names: Han
 preferred-citation:
-  type: unpublished
+  type: article
   title: "CausalMix: Benchmarking Hybrid Causal Discovery with Language Models"
   authors:
     - family-names: Chen
@@ -22,4 +22,8 @@ preferred-citation:
     - family-names: Zhao
       given-names: Han
   year: 2026
-  notes: "Manuscript"
+  journal: "arXiv"
+  url: "https://arxiv.org/abs/2612.47348"
+  identifiers:
+    - type: other
+      value: "arXiv:2612.47348"
